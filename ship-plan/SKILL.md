@@ -33,7 +33,7 @@ Your context is for decisions, not file contents. Give every step below to a fre
 Read `.plans/<task>/tier.md`: `CHECKS:`, `ANGLES:`, `LOOP:`, `BASE_BRANCH:`, `DELIVERY:` and the Steps list. In the commands below, `N` is the `##` phases in `tasks.md`, leaving out `Verification` and `Manual checks`.
 
 - **No `tier.md`, or no `CHECKS:` line:** measure it, with `--out .plans/<task>/tier.md`. Before the build is done, estimate from the files the plan would touch (`--files <a,b> --phases N`), because an empty branch measures as nothing. After it, use `--base auto --phases N`.
-- **`BASE_BRANCH: auto`, or exit 2 with `no base branch found`:** ask the host for its default branch (no host: the branch this one was cut from). Write `BASE_BRANCH: <name>` with no mark and run the script again. If there is no `tier.md` yet, run it with `--base <name>` in place of `--base auto` first, then write the line. Any other exit 2 ends the run: quote its message.
+- **`BASE_BRANCH: auto`, or exit 2 with `no base branch found`:** ask the host for its default branch (no host: the branch this one was cut from). Write `BASE_BRANCH: <name>` with no mark, creating `tier.md` if needed, and run the script again. Any other exit 2 ends the run: quote its message.
 - If the loop argument differs from `LOOP:` and the line has no `(user)` mark, run the `tier.md` loop and add a divergence note to `plan.md`.
 
 Run the steps listed under Steps, and no others; the re-measure, push and retry are yours and always apply as written. A step may add a check, never remove one (see pick-tier, **Adding a check mid-run**). Newly listed steps run next, and a new angle runs before falsify. After the fix round, new findings go to **Needs your call**.
