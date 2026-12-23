@@ -54,11 +54,13 @@ At most 120 lines, with these sections, in this order:
 1. **Problem** — one paragraph: what is wrong or missing today.
 2. **Solution** — the approach, in bullets.
 3. **Files** — the files to create or change, full paths, one line each on what changes in them.
-4. **Acceptance criteria** — numbered, each checkable, with the check named. A criterion that needs a real backend, a real account or a real device is written as `manual: <criterion>` with the human steps.
-5. **Risks** — the ways this can go wrong, and what happens then.
-6. **Test plan** — which test file covers what, and the command that runs them.
+4. **Phases** — the approved plan's phases in order, each with what it covers.
+5. **Acceptance criteria** — numbered, each checkable, with the check named. A criterion that needs a real backend, a real account or a real device is written as `manual: <criterion>` with the human steps.
+6. **Risks** — the ways this can go wrong, and what happens then.
+7. **Test plan** — which test file covers what, and the command that runs them.
+8. **Record Updates** — only when the approved plan has that section: copy it verbatim.
 
-Nothing else. Cut it to fit.
+Nothing else. Cut it to fit, but never the Record Updates entries.
 
 ## Mandatory Elements (full spec)
 
