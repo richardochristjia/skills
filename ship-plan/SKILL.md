@@ -54,7 +54,7 @@ In this order. A step missing from the Steps list is not run: checkpoint it as `
 5.  **Context pack.** A helper runs context-pack and writes `.plans/<task>/context-pack.md`. Every later helper reads that file instead of re-exploring the repository.
 6.  **Browser walkthrough.** A helper runs taste-test against the plan folder with the repo's fixture and writes its report to `walkthrough.md`. When Skipped says there is no fixture, report "no fixture at `<path>`: run `make-fixture` in this repo".
 7.  **Review.** One angle from `ANGLES:` per helper, **correctness first**. Each runs interrogate in one-angle mode, reads the context pack and backs every finding with the proof interrogate asks of its angle. Every reviewer in this step appends its findings to `review.md`.
-    - `check-impact` is not an angle: a helper runs that skill on the diff.
+    - `check-impact` is not an angle: a helper runs that skill on the diff and appends each risk it confirmed to `review.md`.
     - When `CHECKS:` has `big` or `full`, the repo's own review skill or agent runs too, if it has one.
     - The step is done when every listed angle has reported. The must-fix findings, duplicates merged, are interrogate's **Act on**, a risk check-impact confirmed, and a broken written rule of the repo.
 8.  **Spec check.** A helper runs gap-analysis on the plan folder and writes the gaps, the manual checks and the proposed Record changes to `spec-check.md`. It lists them and fixes nothing.
