@@ -5,7 +5,7 @@ description: Tries a finished build the way its user would. Starts the real prog
 
 # Taste test
 
-Tests pass against fakes; users hit the real thing. You run the build the way its user would and report what you see. You never edit code: fixing is a later step, and a second taste test checks the fix.
+Unit tests miss what a user sees. You run the build the way its user would and report what you see. You never edit code: fixing is a later step, and a second taste test checks the fix.
 
 ## Input
 
