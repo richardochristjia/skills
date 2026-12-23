@@ -31,6 +31,7 @@ Read the code the diff touches until you can say, for each criterion, what the c
 | AC1 | … | Yes / Partly / No / Can't tell | `file:line`, test name, or command output |
 
 - One row per acceptance criterion: AC1, AC2, …
+- A `manual:` criterion gets no row and is not a gap: list it under **Manual checks** after the table.
 - Then one row per feature the plan, ticket or discussion expected that the criteria don't list: F1, F2, …
 - "Can't tell" is an honest answer; a guess is not. Say what would settle it.
 
@@ -38,10 +39,11 @@ Read the code the diff touches until you can say, for each criterion, what the c
 
 After the table, reconcile the Record if the plan had Record Updates. Read `.agents/RECORD.md` if it exists. The implementer writes Record updates at the end of implementation, so they should be there by now.
 
-- For each entry the plan promised, confirm it was written and matches what was actually built. A missing or mismatched entry is a gap.
-- If the implementer reported a **divergence** (built differently, so it wrote no entry), check the divergence is real, then propose a correct entry, verbatim, for the user to approve.
-- Any existing entry the work changed, broke, or made stale that the plan didn't cover is a gap. Propose the amended (or removed) entry verbatim.
-- If the work established a new high-level fact with no entry yet, propose one in the Record's format.
+- For each entry the plan promised, confirm it was written and matches what was actually built. A promised entry that matches the build but is missing is a gap.
+- Every other Record change needs the user's approval, so it is not a gap. List each, verbatim, under **Proposed Record changes**:
+  - the build **diverged** from a promised entry (the implementer wrote none, or what was written doesn't match): check the divergence is real, then give the correct entry;
+  - an existing entry the work changed, broke or made stale that the plan didn't cover: the amended (or removed) entry;
+  - a new high-level fact with no entry yet: an entry in the Record's format.
 - Skip cosmetic or unrelated edits.
 
 End with:
