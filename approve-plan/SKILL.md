@@ -80,5 +80,6 @@ The specification must be a **standalone technical document**. A fresh agent wit
 - The document **must** include the "Acceptance Criteria" from the approved plan, with the manual ones marked `manual:`.
 - The document **must** include the "Phases" from the approved plan, expanded with implementation specifics describing what each phase covers. Do not use checkboxes for status tracking — the task list handles that.
 - The document **must** have dedicated headers for all Mandatory Elements listed above (full spec only).
+- When the approved plan has a `Shape:` paragraph, a full spec copies it under Solution. Without one, never invent it.
 
 </instructions>
