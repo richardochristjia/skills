@@ -46,7 +46,7 @@ One `##` header per phase, one `- [ ]` line per task, in execution order.
 - Pasting over 64 KB may cut the prompt short (src/paste.rs:88). Check: paste a 100 KB file into a real pane.
 ```
 
-Add a line the moment you notice the risk, with where it lives and how to check it. A risk you can't settle now goes in this list, never only in a report. ship-plan's taste-test step works through the list.
+Add a line the moment you notice the risk, with where it lives and how to check it. A risk you can't settle now goes in this list, never only in a report. ship-plan's taste-test step works through the list only when the change shows on screen and the repo has a fixture; risks still open go to the user under ship-plan's **Needs your call**.
 
 **Next task** — the first `- [ ]` line in the earliest phase that still has one. Re-read `tasks.md` to find it rather than trusting memory; nothing external catches drift.
 
@@ -65,5 +65,5 @@ Add a line the moment you notice the risk, with where it lives and how to check 
 
 ## Finishing
 
-1.  **Lint and format.** Run `lint` and `format`. Fix every error and warning in the files you changed, and leave untouched files alone so the diff stays about the task. Continue only when your changed files have zero warnings. Commit the fixes with `style(<scope>): fix lint` (micro folds them into its single commit).
-2.  **Hand back** to whoever started you: what changed, the divergence notes, how many risks `risks.md` holds, the test result, and the name of each unlisted failing test. Opening the PR is the caller's job (ship-plan does it).
+1.  **Lint and format.** Run `lint` and `format`. Fix every error and warning in the files you changed, and leave untouched files alone so the diff stays about the task. A warning or error you can't fix does not stop the loop: name it in your hand-back and go on. Commit the fixes with `style(<scope>): fix lint` (micro folds them into its single commit).
+2.  **Hand back** to whoever started you: what changed, the divergence notes, how many risks `risks.md` holds, the test result, the name of each unlisted failing test, and each lint warning or error left. Opening the PR is the caller's job (ship-plan does it).
