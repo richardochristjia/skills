@@ -23,7 +23,7 @@ Before the dialogue, run the **pick-tier** skill in estimate mode: `tier.mjs --f
 
 If the depth turns out wrong once you know more (check the phase count again while drafting), change it and say so in the plan.
 
-**Fixture question.** Ask it once, only when the screen answer is yes and Skipped says `browser walkthrough: no fixture at <path>` (`screen` in `CHECKS:`; under `full`, a `user-visible:` signal other than `none`): should a fixture be made, so the run can try the app? On yes, run the **make-fixture** skill, have the user review it and commit it to the base branch (runs are cut from there), then go on planning.
+**Fixture question.** Ask it once, only when the screen answer is yes and Skipped says `browser walkthrough: no fixture at <path>` (`screen` in `CHECKS:`; under `full`, a `user-visible:` signal other than `none`): should a fixture be made, so the run can try the app? On yes, run the **make-fixture** skill with the path from that Skipped line, have the user review it and commit it to the base branch (runs are cut from there), then go on planning.
 
 **Acceptance criteria come in two kinds.** A criterion that can be checked in the repo — a test, a build, a browser walkthrough against the repo's committed fixture — is checked by the run. A criterion that can only be checked against a real backend, a real account or a real device is written as `manual: <criterion>`, with the human steps, and is listed apart from the automated criteria. A criterion nobody can check automatically is not a criterion the run should chase.
 
