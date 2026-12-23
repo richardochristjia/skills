@@ -288,7 +288,7 @@ if (base) {
   baseLabel = base === "auto" ? closestRef(baseBranch) : base;
   if (end) numstat(`${baseLabel}...${end}`);
   else {
-    // One diff from the fork point to the working tree: uncommitted work counts, net.
+    // One diff from the fork point to the working tree: uncommitted tracked changes count, net.
     const fork = tryGit("merge-base", "--end-of-options", baseLabel, "HEAD");
     if (!fork) fail(`cannot diff ${baseLabel}: unknown ref, no merge base, or not a git repository`);
     numstat(fork);

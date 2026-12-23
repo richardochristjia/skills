@@ -27,7 +27,7 @@ node <this skill>/tier.mjs --files "components/Card.vue,components/Card.test.ts"
 # --full to run every check
 ```
 
-Uncommitted work counts. Lockfiles, `package.json`, generated output and vendored directories are not counted.
+Uncommitted changes to tracked files count; untracked files do not, so commit or `git add` new files first. Lockfiles, `package.json`, generated output and vendored directories are not counted.
 
 ## The four questions
 
