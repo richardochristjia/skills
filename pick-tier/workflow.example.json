@@ -1,11 +1,11 @@
 {
-  "models": { "default": "sonnet", "fix": "opus" },
+  "models": { "default": "inherit" },
   "orchestrator": { "model": "inherit", "effort": "high" },
   "delivery": "pr",
   "tier": {
-    "force": null,
+    "full": false,
     "substantialLines": 10,
-    "maxMediumFiles": 5,
+    "bigFiles": 5,
     "sensitivePaths": []
   },
   "loop": null,
