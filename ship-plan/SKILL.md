@@ -18,7 +18,7 @@ Your context is for decisions, not file contents. Give every step below to a fre
 
 - **Skills and the script** are your neighbours: a skill named here is `../<name>/SKILL.md` from this skill's own folder, and the script is `../pick-tier/tier.mjs`. Pass helpers the absolute paths. One that isn't there (like `simplify`) goes by name. Run the script from the target repo.
 - **Each helper gets** the plan folder, the step's skill and arguments, the diff's base (the `BASE:` ref in `tier.md`; if that is missing or `(file list)`, `origin/<BASE_BRANCH>`, else the local branch), the unattended rule above (never ask; note divergences in `plan.md` and risks in `risks.md`), and what to return: at most ten lines on what it did, what it changed, what failed, and what's left open. A helper that edits files commits them before it returns.
-- **You read only** those reports, `tasks.md`, `tier.md`, `run-state.md`, `git status` and the findings files (`walkthrough.md`, `review.md`, `spec-check.md`, `falsify.md`). Don't open source files, diffs or test logs yourself. If a report is unclear, send a helper to find out.
+- **You read only** those reports, `tasks.md`, `tier.md`, `run-state.md`, `git status`, `risks.md` and the findings files (`walkthrough.md`, `review.md`, `spec-check.md`, `falsify.md`). Don't open source files, diffs or test logs yourself. If a report is unclear, send a helper to find out.
 - **One helper at a time, one call per turn.** Never issue two in one turn, and never retry a rejected call with a different model.
 - **Run a step once.** A step that reported is done: never run it again because its report was unclear. Read the report again first; if it is still unclear, send one more helper with a sharper question, not the same step again. If a helper fails, retry it once, with the same model and the same task; if it fails again, do the step yourself and say so in the report.
 - **After the context pack exists, you do not explore the repository.** No search and no file read of the source tree. If the pack lacks something a step needs, send a helper to fetch it.
@@ -129,9 +129,9 @@ Short, so the user reads all of it. Put these at the top, before the repo's usua
 - **Summary:** what changed, at most 5 bullets.
 - **How it was tried:** what the browser walkthrough did and saw, in a few lines, with the pictures it produced, and the commands to try it yourself.
 - **When `design.md` exists,** "How it was tried" also has a before/after table: `consistency.mjs` FAIL and WARN counts (page or app filter), and the rubric score for app screens and native. Name screenshots by path under `.plans/<task>/taste/`; attaching images is left to the human.
-- **Needs your call:** at most 5 items, worst first. Anything still broken after the retry, checks it couldn't try, fixes held back because they need a new rule, divergences, and open findings worth a look. If there are more, say how many and that they're in the plan folder.
+- **Needs your call:** at most 5 items, worst first. Anything still broken after the retry, checks it couldn't try, fixes held back because they need a new rule, proposed Record changes, divergences, open risks (`risks.md` lines not marked `→ pass`), and open findings worth a look. If there are more, say how many and that they're in the plan folder.
 
-Everything else stays in the plan folder: every divergence note, open and dismissed finding, and the risk list.
+Everything else stays in the plan folder: every divergence note, open and dismissed finding, and the full risk list.
 
 ## Report back
 
