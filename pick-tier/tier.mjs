@@ -265,6 +265,7 @@ const closestRef = (name) => {
 };
 
 const perFile = new Map(); // path -> changed lines, before IGNORED
+const movedFrom = []; // old names of renames: they answer sensitive, screen and docs, not the counts
 let mode = "estimate";
 let baseLabel = "";
 
@@ -280,6 +281,7 @@ const numstat = (range) => {
     const m = parts[i].match(/^(\d+|-)\t(\d+|-)\t([\s\S]*)$/);
     if (!m) continue;
     // A rename has an empty path, then the old and new names.
+    if (!m[3]) movedFrom.push(parts[i + 1]);
     const f = m[3] || parts[(i += 2)];
     perFile.set(f, (perFile.get(f) || 0) + (Number(m[1]) || 0) + (Number(m[2]) || 0));
   }
@@ -300,17 +302,19 @@ if (base) {
 }
 
 const all = [...perFile.keys()];
-const files = all.filter((f) => !IGNORED.some((re) => re.test(f)));
+const isCounted = (f) => !IGNORED.some((re) => re.test(f));
+const files = all.filter(isCounted);
+const paths = [...files, ...movedFrom.filter(isCounted)];
 const lines = files.reduce((n, f) => n + perFile.get(f), 0);
-const sensitive = files.filter(isSensitive);
-const visible = files.filter(isUserVisible);
+const sensitive = paths.filter(isSensitive);
+const visible = paths.filter(isUserVisible);
 const tests = files.filter(isTest);
 const sourceFiles = files.filter((f) => !isTest(f) && !isDoc(f) && !LOCK.test(f));
 // A file that changed by a line or two is not a big change, however many there are.
 const SUBSTANTIAL_LINES = config.tier.substantialLines;
 const substantial = sourceFiles.filter((f) => perFile.get(f) >= SUBSTANTIAL_LINES);
 // Decided before lockfiles and package.json are dropped.
-const docOnly = all.length > 0 && all.every(isDoc);
+const docOnly = all.length > 0 && [...all, ...movedFrom].every(isDoc);
 
 const answers = docOnly
   ? ["docs"]
