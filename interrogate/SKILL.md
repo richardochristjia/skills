@@ -7,7 +7,7 @@ description: "Has four agents review the same code change independently, each fr
 
 Start four reviewers on the same model to adversarially review code changes. Each owns one angle, so they don't all find the same things. A problem raised from two angles independently is the strongest signal. Start all four by default, however small the diff: a small diff is cheap to review, and the angles exist so no single reader decides what's worth checking. The deliverable is a synthesized verdict. Do NOT auto-apply changes.
 
-**One-angle mode.** When the caller names a single angle, you are that reviewer: start no helper, follow `references/reviewer-prompt.md` yourself, skip Steps 3 and 4, and still do Step 5. With a plan folder, append your sorted findings to its `review.md` under a heading naming the angle. Say in the report that the review was single-angle, and which angle it was.
+**One-angle mode.** When the caller names a single angle, you are that reviewer: start no helper, fill in `references/reviewer-prompt.md` for your angle as Step 3 describes and follow it yourself, skip Step 4, and still do Step 5. With a plan folder, append your sorted findings to its `review.md` under a heading naming the angle. Say in the report that the review was single-angle, and which angle it was.
 
 **The context pack.** When `.plans/<task>/context-pack.md` exists, the reviewers read that instead of re-deriving the repository. It holds the diff, the touched files, the API contracts and the test entry points, each with a `file:line` anchor. A reviewer may open a file when the pack points at it, but must not go hunting: the pack exists so the review costs a fraction of a cold start. If there is no pack, build the diff as in Step 1 and say the pack was missing.
 
