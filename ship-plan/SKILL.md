@@ -120,7 +120,7 @@ status: done | failed | skipped | blocked
 outcome: <one line>
 ```
 
-On start, read that file. The last entry per step wins: skip every step whose last entry is `done`; `blocked` and `failed` steps run again, so running ship-plan again after a blocked run resumes at verify. A run that was interrupted — by a usage limit, a sleep, a crash — continues from the checkpoint instead of starting over. This is what makes a run survive the kind of death that left the traced run with no pull request.
+On start, read that file and check out the branch on its `branch:` line before any step; if the checkout fails, stop and report it. With no such line, put `branch: <current branch>` first in the file. The last entry per step wins: skip every step whose last entry is `done`; `blocked` and `failed` steps run again, so running ship-plan again after a blocked run resumes at verify. A run that was interrupted — by a usage limit, a sleep, a crash — continues from the checkpoint instead of starting over. This is what makes a run survive the kind of death that left the traced run with no pull request.
 
 ## The pull request description
 
@@ -137,7 +137,7 @@ Everything else stays in the plan folder: every divergence note, open and dismis
 
 One line: `<plan name>: <outcome>. CI <green|red|pending|unknown|skipped>. <N> need your call.` (or what stopped you, if you stopped early). The outcome is `pull request <link>` for `pr`, `draft pull request <link>` for `draft-pr`, `pushed <link>` for `push`, and `branch <x>, not pushed` for `local`.
 
-A blocked run reports `<plan name>: blocked, <N> failing tests not listed` (or `blocked, <check> failing` when no test is left), and above it one line per test to paste into `.agents/known-failures.md`, reason and date left for the user:
+A blocked run reports `<plan name>: blocked, <N> failing tests not listed` (or `blocked, <check> failing` when no test is left), and above it one line per test to paste into `.agents/known-failures.md` on the run's branch (name it), reason and date left for the user:
 
 ```
 - <test name> | <reason> | until YYYY-MM-DD
