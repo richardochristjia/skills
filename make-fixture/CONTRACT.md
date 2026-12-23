@@ -20,6 +20,10 @@ What a repo's committed fixture (default `.harness/`) must hold. taste-test runs
 - **`screenshot`**: takes a PNG of a URL or flow step: `screenshot <name> [url]`.
 - **`video`**: records the driver's actions as a video: `video <name> <script>`.
 
+## Optional files
+
+- **`features.md`**: the feature map. Per feature: name, how to reach it, how to drive it, what proves it works, and the date last tried (`never` until really tried). A fixture without it is valid; `selftest` never requires it.
+
 ## Environment rules
 
-The README holds a section that says, for this app: what data is local, what taste-test may write (the temp folder only), and which running programs to leave alone.
+The README holds a section that says, for this app: what data is local, what taste-test may write (the temp folder only, plus the feature map, `features.md`), and which running programs to leave alone.

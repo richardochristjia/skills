@@ -11,6 +11,7 @@ Tests pass against fakes; users hit the real thing. You run the build the way it
 
 - **The plan folder:** `plan.md` for the acceptance criteria, `risks.md` for the risk list.
 - **The branch,** built.
+- **The diff's base:** as passed to you, else the `BASE:` ref in `tier.md`.
 - **On a second run,** the first run's report and what changed since.
 
 ## Set up a throwaway copy
@@ -43,6 +44,16 @@ Tests pass against fakes; users hit the real thing. You run the build the way it
 3. **A few minutes off the plan.** The likeliest things a user does that the plan doesn't mention: cancel halfway, do it twice, restart in the middle, delete something it depends on, a large input.
 
 Keep the exact commands, so anyone can run them again.
+
+## Feature map
+
+When the fixture has `features.md`, use it to reach, drive and prove features. Without one, do not create it and flag nothing.
+
+- **Set the date** last tried on each entry you tried, pass or broke. Couldn't try: leave it.
+- **Change how to reach, drive or prove** only when the plan intended the change or the entry was already out of date, never to match a broken build.
+- **Flag each changed screen with no entry** under "For the user". Changed screens come from the diff against its base; with no base (missing or `(file list)`), say this check was skipped.
+- **This is the one repo file you write** besides fixture repairs, even where an older fixture README says the temp folder only.
+- **In a run,** commit the map only when git already tracks the fixture. On your own, leave it uncommitted and say so.
 
 ## Pictures
 
@@ -81,7 +92,7 @@ One line per check, broke first:
 Then three lists:
 
 - **For the fixer:** every broke line.
-- **For the user:** every couldn't-try line, every manual criterion, every change you made to the fixture and, on a second run, anything still broken.
+- **For the user:** every couldn't-try line, every manual criterion, every changed screen with no map entry, every change you made to the fixture and, on a second run, anything still broken.
 - **Setup:** how you started the throwaway copy, when the project had no written way.
 
 Then the path to `media/media.md`.
