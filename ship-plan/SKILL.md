@@ -122,7 +122,7 @@ outcome: <one line>
 
 `<step name>` is one of these, spelled this way, since a resumed run matches entries by it: `Build`, `re-measure`, `Simplify and deslop`, `push`, `Context pack`, `Browser walkthrough`, `Review`, `Spec check`, `Falsify`, `Fix, once`, `retry`, `Verify`, `Delivery`.
 
-On start, read that file and check out the branch on its `branch:` line before any step; if the checkout fails, stop and report it. With no such line, put `branch: <current branch>` first in the file. The last entry per step wins: skip every step whose last entry is `done`; `blocked` and `failed` steps run again, so running ship-plan again after a blocked run resumes at verify. A run that was interrupted — by a usage limit, a sleep, a crash — continues from the checkpoint instead of starting over. This is what makes a run survive the kind of death that left the traced run with no pull request.
+On start, read that file and check out the branch on its `branch:` line before any step; if the checkout fails, stop and report it. With no such line: on the base or default branch, first create the run's branch (approve-plan, step 8); then put `branch: <current branch>` first in the file. The last entry per step wins: skip every step whose last entry is `done`; `blocked` and `failed` steps run again, so running ship-plan again after a blocked run resumes at verify. A run that was interrupted — by a usage limit, a sleep, a crash — continues from the checkpoint instead of starting over. This is what makes a run survive the kind of death that left the traced run with no pull request.
 
 ## The pull request description
 
