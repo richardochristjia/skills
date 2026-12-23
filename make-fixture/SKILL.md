@@ -17,8 +17,9 @@ Runs that change the screen skip the browser walkthrough when the repo has no co
 1. **Read the repo.** Find the stack, the dev command and port, and every backend call the app makes (base URLs, endpoints, auth flow). Read `AGENTS.md` / `CLAUDE.md` first.
 2. **Write the fixture** to [CONTRACT.md](CONTRACT.md): every required file, written for this app. No stack templates; the contract says what, you decide how.
 3. **Fake each backend call** with canned data in `fake/`, shaped like the real responses. Fake the login too, with made-up tokens.
-4. **Run `selftest`** and fix until it passes. Run it with the network blocked if you can.
-5. **Stop, uncommitted.** Report what was faked and what could not be: websockets, third-party OAuth, payments, anything else. Those become `manual:` criteria.
+4. **Seed the feature map,** `features.md`, with 3 to 5 of the app's main features, each dated `never`.
+5. **Run `selftest`** and fix until it passes. Run it with the network blocked if you can.
+6. **Stop, uncommitted.** Report what was faked and what could not be: websockets, third-party OAuth, payments, anything else. Those become `manual:` criteria.
 
 ## Never
 
@@ -32,5 +33,6 @@ Runs that change the screen skip the browser walkthrough when the repo has no co
 - **Files written,** one line each.
 - **Faked:** the backend calls and what each answers.
 - **Not faked:** what could not be, and why.
+- **Feature map:** the features seeded.
 - **Selftest:** the command and its result.
 - **To commit:** "review `.harness/`, then commit it yourself".
