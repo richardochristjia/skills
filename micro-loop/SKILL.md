@@ -49,13 +49,13 @@ Picked by pick-tier when the change touches no sensitive path and the plan has 3
 
 All phases are done and the list is clean. Run these in order without stopping, unless an unrecoverable error blocks progress:
 
-1.  **Check.** Run `check` and fix until it passes. Failures can point at any phase — fix forward.
+1.  **Check.** Run `check` and fix until it passes, or only what you can't fix is left. Failures can point at any phase — fix forward.
 
 2.  **Test.** Run `test`; settle failures as **Failing tests** in the rules file says.
 
 3.  **Lint and format** as in **Finishing** step 1 of the rules file.
 
-4.  **Commit once** with a Conventional Commit message, `<type>(<scope>): <summary>` (lowercase, imperative, 72 characters or fewer), only after check and lints pass and the tests are settled. If an unrecoverable check or lint failure blocks verification, stop and report instead of committing.
+4.  **Commit once** with a Conventional Commit message, `<type>(<scope>): <summary>` (lowercase, imperative, 72 characters or fewer), once check, tests and lints are settled. A check or lint failure you can't fix doesn't stop the commit: name it in your hand-back and don't claim success.
 
 5.  **Sync.** Run `sync` once (resolve conflicts, re-test, commit the merge).
 

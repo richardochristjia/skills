@@ -45,7 +45,7 @@ Picked by pick-tier when the change touches no sensitive path and the plan has m
 
 4.  **Verify.** Run the full `test` suite and settle failures as **Failing tests** in the rules file says. If a phase must end with a broken build (a refactor spanning phases), first try reordering tasks so every phase ends green; accept a red phase boundary only when no order allows it.
 
-5.  **Commit and sync.** On a build that passes: `commit` with a Conventional Commit message, `<type>(<scope>): <summary>`, one per phase, with the phase named in the summary or body, then `sync` (resolve conflicts, re-test, commit the merge). On a broken build: skip both and commit at the next phase that builds; the last phase always commits.
+5.  **Commit and sync.** When `check` passes: `commit` with a Conventional Commit message, `<type>(<scope>): <summary>`, one per phase, with the phase named in the summary or body, then `sync` (resolve conflicts, re-test, commit the merge). On a broken build: skip both and commit at the next phase that builds; the last phase always commits.
 
 6.  **Go to step 1.**
 
