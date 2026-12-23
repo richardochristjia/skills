@@ -36,7 +36,7 @@ Read `.plans/<task>/tier.md`: `CHECKS:`, `ANGLES:`, `LOOP:`, `BASE_BRANCH:`, `DE
 - **`BASE_BRANCH: auto`, or exit 2 with `no base branch found`:** ask the host for its default branch (no host: the branch this one was cut from). Write `BASE_BRANCH: <name>` with no mark, creating `tier.md` if needed, and run the script again. Any other exit 2 ends the run: quote its message.
 - If the loop argument differs from `LOOP:` and the line has no `(user)` mark, run the `tier.md` loop and add a divergence note to `plan.md`.
 
-Run the steps listed under Steps, and no others; the re-measure, push and retry are yours and always apply as written. A step may add a check, never remove one (see pick-tier, **Adding a check mid-run**). Newly listed steps run next, and a new angle runs before falsify. After the fix round, new findings go to **Needs your call**.
+Run the steps listed under Steps, and no others; the re-measure, push and retry always apply as written. A step may add a check, never remove one (see pick-tier, **Adding a check mid-run**). Newly listed steps run next, and a new angle runs before falsify. After the fix round, new findings go to **Needs your call**.
 
 ## Models
 
