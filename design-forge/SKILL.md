@@ -65,7 +65,7 @@ Read the app. Never edit its source.
 
 Load the lavish skill, else run `npx -y lavish-axi --help`. Put the page in `.lavish/`. Never run `lavish-axi share`: shares are public.
 
-- **No dialogue** (forge Step 0.5): no page, no deal. A short plan in chat. Build runs the Gate line after the look loop, and verify runs it again.
+- **No dialogue** (forge Step 0.5): no page, no deal. A short plan in chat. Verify runs the Gate line.
 - **Short plan:** the three direction mocks (below) and any trade-off question on a page. The plan in chat.
 - **Full plan:** the three direction mocks, then the plan as a page. After the pick, the picked mock is captured at every named width.
 
