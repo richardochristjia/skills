@@ -61,21 +61,23 @@ In this order. A step missing from the Steps list is not run: checkpoint it as `
 9.  **Falsify.** A helper runs falsify on the must-fix review findings in `review.md` and writes its rulings to `falsify.md`. No proof, no fix: an unproven finding is left open or dismissed. When falsify is not listed, the must-fix findings, already proven, go straight to the fix.
 10. **Fix, once.** One helper reads `walkthrough.md`, `spec-check.md` and `falsify.md`, fixes the broke lines and the gaps, and does what falsify ruled (cut, narrow, fix). Broken checks and gaps are already proven. Each fix comes with a test that fails without it, where a test can show it. A fix that needs a new rule or special case (a branch for one input, a new setting or flag) isn't made: it goes to **Needs your call**, since it often means the design is wrong. There is no second fix round. Then, unless `DELIVERY` is `local`, push again. With nothing to fix, checkpoint it done and skip the retry. When fix is not listed, everything goes to **Needs your call**.
 11. **Retry.** Only when the walkthrough and the fix both ran, and a check broke or a fix touched a check it tried. A helper on the walkthrough's model does taste-test's **Second run**, limited to those checks, and appends to `walkthrough.md`. Anything still broken goes to **Needs your call**. Spec gaps and review findings are rechecked by their tests and verify, not here.
-12. **Verify.** A helper runs `check` and `test` **once, at the end**, then lints and formats the files that changed, and fixes until everything passes. Do not run the suite after every phase, and do not run it a second time against another ref to count pre-existing failures: that is a whole extra run for no signal. Type check only when the repo's type-check command actually works: check that it exits cleanly first, and if it is broken, say so and skip it.
+12. **Verify.** A helper runs `check` and `test` **once, at the end**, then lints and formats the files that changed, fixes what the change caused, and commits. Do not run the suite after every phase, and do not run it a second time against another ref to count pre-existing failures: that is a whole extra run for no signal. Type check only when the repo's type-check command actually works: check that it exits cleanly first, and if it is broken, say so and skip it.
     - **When `design.md` exists,** the gate also runs: run the Gate line(s) in `design.md`, with the allowances named there. Exit 1 is a FAIL; WARN does not fail; exit 2 means the check could not run: report it as "could not check" with the reason, never skip it silently. A FAIL is fixed here like any failing check. Judge the app gate from the report's `checks` minus the ignored ids in `design-forge/modes/app.md`, not from the exit code. A page FAIL granted by an allowance in `design.md` does not fail the gate.
+    - **Known failures.** A test still failing passes only when `.agents/known-failures.md` has a line `- <test name> | <reason> | until YYYY-MM-DD` with the name exactly as the runner prints it and a date of today or later. A missing, malformed or past-date entry does not count. The run never writes or commits that file. A `check`, lint or gate FAIL that can't be fixed is never covered.
+    - **Blocked.** Any uncovered failure ends the run. The helper returns each uncovered test name (outside its ten lines). Yours: unless `DELIVERY` is `local`, push; open no pull request of any kind; checkpoint verify as `blocked`; leave delivery unrecorded; go to **Report back**. A build that ended with an unlisted failure is still done: carry on to verify, which decides.
 13. **Delivery.** A helper delivers the branch as the `DELIVERY:` line says (see **The delivery step**), using the repo's own tooling if it has any. It returns the link, or `branch <x>, not pushed` for `local`, and the CI line. Then stop every helper still running.
 14. **Report back.** You do this one.
 
 ## The delivery step
 
-Read `DELIVERY:` in `tier.md` (the mark is not part of the value). A run always works on a new branch, `local` included.
+Read `DELIVERY:` in `tier.md`. A run always works on a new branch, `local` included. Unless it is `local`, push again before opening or linking anything. The pull request's base is `BASE_BRANCH`, on every host and in every link (`<base>` below). Read CI once, after delivering, and report one line: green, red, pending or unknown. Never wait or watch.
 
 - `pr` — the default, described below.
 - `draft-pr` — as `pr`, but open it as a draft: `gh pr create --draft`, `glab mr create --draft`, and on Gitea a title prefixed `WIP: `. In the link-only fallback, say it was not opened as a draft.
-- `push` — push the branch and print its link; do not open a pull request. CI status still runs.
-- `local` — commit on the branch only: no push, no link. CI status is skipped (it is under Skipped in `tier.md`). The report says `branch <x>, not pushed`.
+- `push` — push the branch and print its link; do not open a pull request. CI is still read.
+- `local` — commit on the branch only: no push, no link, CI skipped. The report says `branch <x>, not pushed`.
 
-**The default is GitHub.** `gh pr create` opens the pull request and `gh pr checks --watch` reports CI. When the remote turns out to be something else, detection overrides the default. The default keeps this skill generic: it works on a GitHub repo with no setup, and on any other forge once the platform is detected.
+**The default is GitHub.** `gh pr create` opens the pull request and `gh pr checks` reports CI. When the remote turns out to be something else, detection overrides the default. The default keeps this skill generic: it works on a GitHub repo with no setup, and on any other forge once the platform is detected.
 
 Detect the platform before running any host-specific command:
 
@@ -85,17 +87,17 @@ curl -s --max-time 5 https://<host>/api/v1/version   # Gitea and Forgejo answer 
 ls .github/workflows .gitea/workflows .gitlab-ci.yml Jenkinsfile 2>/dev/null
 ```
 
-- **GitHub** — the default, and the answer whenever nothing else matches: `gh pr create` with the description; CI with `gh pr checks --watch`.
-- **Gitea or Forgejo** (the version probe answers): the pull request is a *pull request*, not a merge request, and its link has the shape `<repo-url>/pulls/new/<branch>`.
-  - `tea` installed → `tea pr create`.
-  - no `tea`, but a token in the environment (`GITEA_TOKEN`, `TEA_TOKEN`, or a `gitea-token` file in the plan folder) → open it through the API: `POST <host>/api/v1/repos/<owner>/<repo>/pulls` with `head` (the branch), `base` (the default branch), `title` and `body` (the description).
+- **GitHub** — the default, and the answer whenever nothing else matches: `gh pr create --base <base>` with the description; CI with `gh pr checks`.
+- **Gitea or Forgejo** (the version probe answers): the pull request is a *pull request*, not a merge request, and its link has the shape `<repo-url>/compare/<base>...<branch>`.
+  - `tea` installed → `tea pr create --base <base>`.
+  - no `tea`, but a token in the environment (`GITEA_TOKEN`, `TEA_TOKEN`, or a `gitea-token` file in the plan folder) → open it through the API: `POST <host>/api/v1/repos/<owner>/<repo>/pulls` with `head` (the branch), `base` (`<base>`), `title` and `body` (the description).
   - neither → push the branch and print the link for a human to open:
     ```
-    <repo-url>/pulls/new/<branch>
+    <repo-url>/compare/<base>...<branch>
     ```
     Say plainly that the human opens it.
   - CI: Gitea Actions → `GET <host>/api/v1/repos/<owner>/<repo>/commits/<ref>/status` with the same token. Without a token the status is not readable: report "CI unknown".
-- **GitLab** (`.gitlab-ci.yml` present, or the host answers GitLab's API): `glab mr create` and `glab ci status` when `glab` is installed and authenticated; otherwise push the branch and print `<repo-url>/-/merge_requests/new?merge_request[source_branch]=<branch>`.
+- **GitLab** (`.gitlab-ci.yml` present, or the host answers GitLab's API): `glab mr create --target-branch <base>` and `glab ci status` when `glab` is installed and authenticated; otherwise push the branch and print `<repo-url>/-/merge_requests/new?merge_request[source_branch]=<branch>&merge_request[target_branch]=<base>`.
 - **Jenkins only** (`Jenkinsfile` at the root and no CI config above): push the branch, print the pull-request link, and report CI as "CI unknown — Jenkins runs on push". If the plan folder holds a `ci-url` file, the helper reads that URL's JSON API (with a token from the environment, if one is there) and reports the build status.
 
 **When the platform is not confirmed.** If detection is inconclusive and `gh` fails, push the branch and print the link for the platform that was detected; if nothing was detected, print the GitHub form:
@@ -114,11 +116,11 @@ After every step, `re-measure`, `push` and `retry` included, append to `.plans/<
 
 ```markdown
 ## <step name>
-status: done | failed | skipped
+status: done | failed | skipped | blocked
 outcome: <one line>
 ```
 
-On start, read that file and skip every step already marked `done`. A run that was interrupted — by a usage limit, a sleep, a crash — continues from the checkpoint instead of starting over. This is what makes a run survive the kind of death that left the traced run with no pull request.
+On start, read that file. The last entry per step wins: skip every step whose last entry is `done`; `blocked` and `failed` steps run again, so running `/ship-plan` again after a blocked run resumes at verify. A run that was interrupted — by a usage limit, a sleep, a crash — continues from the checkpoint instead of starting over. This is what makes a run survive the kind of death that left the traced run with no pull request.
 
 ## The pull request description
 
@@ -133,6 +135,12 @@ Everything else stays in the plan folder: every divergence note, open and dismis
 
 ## Report back
 
-One line: `<plan name>: <outcome>. CI <green|red|unknown|skipped>. <N> need your call.` (or what stopped you, if you stopped early). The outcome is `pull request <link>` for `pr`, `draft pull request <link>` for `draft-pr`, `pushed <link>` for `push`, and `branch <x>, not pushed` for `local`.
+One line: `<plan name>: <outcome>. CI <green|red|pending|unknown|skipped>. <N> need your call.` (or what stopped you, if you stopped early). The outcome is `pull request <link>` for `pr`, `draft pull request <link>` for `draft-pr`, `pushed <link>` for `push`, and `branch <x>, not pushed` for `local`.
 
-End your final message with that line. It is the only thing the user needs to read; the findings, the risks and the divergences stay in the plan folder.
+A blocked run reports `<plan name>: blocked, <N> failing tests not listed` (or `blocked, <check> failing` when no test is left), and above it one line per test to paste into `.agents/known-failures.md`, reason and date left for the user:
+
+```
+- <test name> | <reason> | until YYYY-MM-DD
+```
+
+End your final message with the report line. It is the only thing the user needs to read; the findings, the risks and the divergences stay in the plan folder.
