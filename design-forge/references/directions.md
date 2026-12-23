@@ -1,6 +1,6 @@
 # Directions
 
-A direction is a bundle: styling (palette, type, radius, surface, density) plus representation (how each key datum is shown). Tier M and L build three mocks of the one key screen, one per direction, before the user picks.
+A direction is a bundle: styling (palette, type, radius, surface, density) plus representation (how each key datum is shown). Short and full plans build three mocks of the one key screen, one per direction, before the user picks.
 
 ## Tokens policy
 

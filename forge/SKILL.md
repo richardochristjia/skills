@@ -15,13 +15,15 @@ DO NOT PRESENT THE PLAN IF THERE ARE OUTSTANDING QUESTIONS.
 Don't accept the user's first idea as given. Probe it for edge cases, architectural flaws, and better alternatives, and guide the user to a sounder plan. **Do not propose the final plan until technical ambiguities are resolved.**
 ## Step 0.5: Size the change
 
-Before the dialogue, run the **pick-tier** skill in estimate mode on the request: the files it would touch, the lines it would change, whether it touches authentication, routing, permissions or a server API, and whether a person can see the difference. The tier decides how much planning the task deserves, and the plan states which tier it is and why.
+Before the dialogue, run the **pick-tier** skill in estimate mode: `tier.mjs --files <the files the change would touch>`, with no `--out`, and read the answers it prints. Then pick the depth and say which and why. Do not ask the user to pick it.
 
-- **Tier S** — one file, no sensitive path, no visible behaviour change. Do not open a Socratic dialogue. Trace the code, state in a few lines what changes and where, and present the short plan. The work is then implemented directly, with a test and no review.
-- **Tier M** — everyday work. Ask at most **two** questions, and only about choices that change the code; decide everything else yourself and write the decision down. Present the short plan.
-- **Tier L** — big, risky, or touching authentication, routing, permissions, a server API, or a flow a person can notice. Plan as usual: explore, challenge, present the full plan.
+- **No dialogue** — docs only (`CHECKS: docs`), or trivial (one file, not sensitive, nothing visible). Trace the code, state in a few lines what changes and where, and present the short plan.
+- **Short plan** — the default. Ask at most **two** questions, and only about choices that change the code; decide everything else yourself and write the decision down.
+- **Full plan** — sensitive, more than 3 phases, or the user asks for one. Explore, challenge, present the full plan.
 
-If the estimate turns out wrong once you know more, change the tier and say so in the plan. Do not ask the user to pick a tier; decide it and show the reasoning.
+If the depth turns out wrong once you know more (check the phase count again while drafting), change it and say so in the plan.
+
+**Fixture question.** Ask it once, only when the screen answer is yes and Skipped says `browser walkthrough: no fixture at <path>` (`screen` in `CHECKS:`; under `full`, a `user-visible:` signal other than `none`): should a fixture be made, so the run can try the app? On yes, run the **make-fixture** skill, have the user review it and commit it to the base branch (runs are cut from there), then go on planning.
 
 **Acceptance criteria come in two kinds.** A criterion that can be checked in the repo — a test, a build, a browser walkthrough against the repo's committed fixture — is checked by the run. A criterion that can only be checked against a real backend, a real account or a real device is written as `manual: <criterion>`, with the human steps, and is listed apart from the automated criteria. A criterion nobody can check automatically is not a criterion the run should chase.
 
@@ -90,8 +92,8 @@ When the record exists, its format rules govern proposed entries. When it does n
     - If you do not have enough information to make a plan, go back to (1).
     - **DO NOT** propose a plan if you still have outstanding questions.
     - **DO NOT** roll in assumptions or questions into a plan. Ask explicitly prior to proposing the plan.
-    - Once the architecture is sound, present the **High-Level Plan**. **Tier S and tier M: in chat** — the plan is short enough to read there, and a page costs a browser and a wait. **Tier L, or when the user asks for a page: as a lavish page** (load the lavish skill if you have it, else run `npx -y lavish-axi --help`).
-    - **Format Constraint:** The Plan must be _brief_ and readable. It should contain the Problem, Solution, Phases (as a numbered or bulleted list), Acceptance Criteria, a table of tests cases, and what each probe showed (if any ran). **Length cap by tier:** Tier S — at most 30 lines. Tier M — at most 120 lines. Tier L — as long as it needs, but no padding. A plan that needs more than its tier allows is a bigger change: raise the tier rather than write a longer plan.
+    - Once the architecture is sound, present the **High-Level Plan**. **A short plan goes in chat** — it is short enough to read there, and a page costs a browser and a wait. **A full plan, or when the user asks for a page: as a lavish page** (load the lavish skill if you have it, else run `npx -y lavish-axi --help`).
+    - **Format Constraint:** The Plan must be _brief_ and readable. It should contain the Problem, Solution, Phases (as a numbered or bulleted list), Acceptance Criteria, a table of tests cases, and what each probe showed (if any ran). **Length cap:** with no dialogue, at most 30 lines; a short plan, at most 120 lines, so cut it to fit; a full plan, as long as it needs, but no padding.
     - **Do NOT** include deep code snippets, dependency lists, or detailed algorithms in the high-level plan. The goal is to confirm _direction_, not _implementation details_.
     - **Record Updates (if any):** If the feature changes a recorded fact or establishes a new one, include a "Record Updates" section listing the exact verbatim entries to add or amend in `.agents/RECORD.md`. Entries must already be in final on-disk form per the Step 0 Entry Format Contract — the section contains bootstrap items and entry lines only, never rationales. When the record is missing, the section leads with the file bootstrap (create `.agents/RECORD.md` from record-preamble.md, verbatim); when it exists, entries only — never preamble changes. These take effect **during implementation**, not at plan approval: the approved plan will produce an "Update the Record" task that writes them at the end of implementation, verified against the actual changes. DO NOT EDIT THE RECORD during planning.
     - **CRITICAL:** WAIT FOR USER APPROVAL.
