@@ -5,7 +5,7 @@ description: Removes AI-generated code slop from a branch's changes and cleans u
 
 # Remove AI code slop
 
-Check the diff against the base branch (default `main`) and remove AI-generated slop introduced in the branch.
+Check the diff against the base and remove AI-generated slop introduced in the branch. The base is the `BASE:` ref in `tier.md`; if that is missing or `(file list)`, `origin/<BASE_BRANCH>`, else the local branch; with no `tier.md`, the repo's default branch.
 
 ## Focus Areas
 

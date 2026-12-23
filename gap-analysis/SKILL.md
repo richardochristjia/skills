@@ -19,7 +19,7 @@ If the arguments don't make it clear, work it out from what's there: a `.plans/`
   - Plan mode: `plan.md` (acceptance criteria, phases, Record Updates) and `tasks.md`.
   - PR mode: run the read-ticket skill on the ticket key if you have it, else read the ticket with your issue tracker's tools, every custom field included. Custom fields are where acceptance criteria usually live. If it stops on blocking assets, stop with it.
 - **What was built:**
-  - Plan mode: the branch's diff against the main line (`git diff <main>...HEAD`).
+  - Plan mode: the branch's diff against its base (`git diff <base>...HEAD`). `<base>` is the `BASE:` ref in `tier.md`; if that is missing or `(file list)`, `origin/<BASE_BRANCH>`, else the local branch; with no `tier.md`, the repo's default branch.
   - PR mode: the PR's description, diff and review comments, through the GitHub CLI (`gh pr view <link> --comments`, `gh pr diff <link>`).
 
 Read the code the diff touches until you can say, for each criterion, what the code does now. Never judge a criterion from a file name or the PR description.
