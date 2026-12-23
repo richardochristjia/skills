@@ -7,7 +7,7 @@ description: Plans UI design work with the user before any code is written. Read
 
 Plan a design change with the user. Do not write app code. Wait for approval.
 
-This skill adds design to the **forge** skill. It does not replace it. Follow forge for the Record (Step 0), sizing with pick-tier (Step 0.5), the Socratic rules, lettered options, probing risky guesses, and the plan format with its length caps (Instructions 1-4). Do not copy forge's text here.
+This skill adds design to the **forge** skill. It does not replace it. Follow forge for the Record (Step 0), sizing with pick-tier and the fixture question (Step 0.5), the Socratic rules, lettered options, probing risky guesses, and the plan format with its length caps (Instructions 1-4). Do not copy forge's text here.
 
 The visual work uses **taste** (the design-taste-frontend skill). Its commands are named below. Run them as `node <taste>/scripts/<name>.mjs`.
 
@@ -65,9 +65,9 @@ Read the app. Never edit its source.
 
 Load the lavish skill, else run `npx -y lavish-axi --help`. Put the page in `.lavish/`. Never run `lavish-axi share`: shares are public.
 
-- **Tier S:** no page, no dialogue, no deal. A short plan in chat. Tier S has no Verify; Build runs the Gate line after the look loop.
-- **Tier M:** the three direction mocks (below) and any trade-off question on a page. The plan in chat.
-- **Tier L:** the three direction mocks, then the plan as a page. After the pick, the picked mock is captured at every named width.
+- **No dialogue** (forge Step 0.5): no page, no deal. A short plan in chat. Build runs the Gate line after the look loop, and verify runs it again.
+- **Short plan:** the three direction mocks (below) and any trade-off question on a page. The plan in chat.
+- **Full plan:** the three direction mocks, then the plan as a page. After the pick, the picked mock is captured at every named width.
 
 Modes with no deal (polish, review only, component) are unchanged. So are system and flow, unless they deal.
 
@@ -97,7 +97,7 @@ A brand-new site takes taste's starter kit (`<taste>/assets` into the project, p
 
 Before the directions, app screens (create and redesign app paths, the app part of mixed, component) run the stages in [references/foundations.md](references/foundations.md): Hierarchy, Type roles, Spacing map, Components. Each writes its line into the Design block. A locked system maps its own scale, spacing and components; a missing role is an allowance. Pages skip this step.
 
-### The directions (tier M and L)
+### The directions (short and full plans)
 
 Before the user picks, build three mocks of the one key screen, with real content. Follow [references/directions.md](references/directions.md) for the bundle, the representation table and the difference rule. Mocks live in `.lavish/<task>-mock/<a|b|c>/`.
 
@@ -111,7 +111,7 @@ Before the user picks, build three mocks of the one key screen, with real conten
    5. At most 3 fix rounds. A mock still failing is shown with the failure labelled.
    6. No Chrome: lint still runs, and the mock is labelled "layout not checked".
 4. Capture each mock at the desktop and phone widths: `node <taste>/scripts/shoot.mjs --url <mock>/index.html --w <width> --out .plans/<task>/taste/mock/<a|b|c>/<width>.png --profile <dir>`. Copy the PNGs beside the lavish page and show them with the self-check table.
-5. After the pick, tier L captures the picked mock at every named width.
+5. After the pick, a full plan captures the picked mock at every named width.
 
 The mocks are throwaway. They never become app code.
 
