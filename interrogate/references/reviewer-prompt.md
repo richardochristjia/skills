@@ -36,7 +36,7 @@ If this is a context pack, it is the prepared view of the change: the diff, the 
 
 Review the code through every lens in the rubric and the code-quality lens above that you find relevant. Do not force lenses that don't apply. A simple bug fix does not need paragraphs about architectural integrity.
 
-You have a budget of 12 tool calls to explore. If you need more, say what you could not check instead of spending them. Never edit the repo; proof scripts go in a temp folder outside it.
+You have a budget of 12 tool calls to explore. If you need more, say what you could not check instead of spending them. Never edit the repo; proof scripts go in a temp folder outside it. Never contact a real backend, use the user's credentials, or push.
 
 For each finding, provide:
 

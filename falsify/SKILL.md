@@ -42,6 +42,7 @@ Without both, rule it **leave open**, or **dismiss** when the state can't happen
 
 ## Limits
 
+- **Reproduce safely.** Never contact a real backend, use the user's credentials, or push. A finding that can only be shown that way is unproven.
 - **The repo's written rules stand.** A broken rule from its agent instructions or its lint stays **fix**; the cited line and rule are its proof.
 - **Security findings need a path, not a run.** Rule one with a plausible path (attacker, entry point, steps) **fix** or **leave open**, never **dismiss** for lack of a reproduction.
 
