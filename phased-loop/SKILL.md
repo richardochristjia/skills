@@ -9,7 +9,7 @@ argument-hint: "<.plans/task or slug>"
 
 A disciplined workflow for implementing multi-phase coding tasks. `tasks.md` tracks progress in real time; before each phase, a short code check finds where the plan is wrong about the code, so each phase builds from current facts.
 
-**Arguments:** `$ARGUMENTS` — the plan (a `.plans/<task>/` path or slug). Always run the whole plan.
+**Argument:** the plan (a `.plans/<task>/` path or slug). Always run the whole plan.
 
 Picked by pick-tier when the change touches a sensitive path.
 
@@ -41,7 +41,7 @@ Resolve every judgement call yourself. The rules file says when one needs a dive
 
 **Repeat until every task is complete.** Work per phase, top to bottom.
 
-1.  **Check status.** `Read` `tasks.md`. Every task `[x]` → go to **When you are done**. Otherwise start at the next task.
+1.  **Check status.** Read `tasks.md`. Every task `[x]` → go to **When you are done**. Otherwise start at the next task.
 
 2.  **Check the plan against the code** (skip if this phase already has a `check-N.md`). Re-read this phase in `plan.md`, then read the code it touches and the library source it calls into (the installed copy, not the docs). Write `.plans/<task>/check-N.md`, one line per place the plan is wrong or unclear. If the plan holds, write one line saying so and what you read. Then act on each line:
     - Fix `tasks.md` to match: add, cancel or move lines.

@@ -9,7 +9,7 @@ argument-hint: "<.plans/task or slug>"
 
 A disciplined workflow for implementing multi-phase coding tasks. `tasks.md` tracks progress in real time. The compiler is your guide: run `check` often and let its errors show what still needs updating.
 
-**Arguments:** `$ARGUMENTS` — the plan (a `.plans/<task>/` path or slug). Always run the whole plan.
+**Argument:** the plan (a `.plans/<task>/` path or slug). Always run the whole plan.
 
 Picked by pick-tier when the change touches no sensitive path and the plan has more than 3 phases.
 
@@ -25,7 +25,7 @@ Picked by pick-tier when the change touches no sensitive path and the plan has m
 
 **Repeat until every task is complete.** Work per phase, top to bottom.
 
-1.  **Check status.** `Read` `tasks.md`. Every task `[x]` → go to **When you are done**. Otherwise start at the next task.
+1.  **Check status.** Read `tasks.md`. Every task `[x]` → go to **When you are done**. Otherwise start at the next task.
 
 2.  **Gather** what the current phase needs: the spec sections it implements and the code it touches.
 
