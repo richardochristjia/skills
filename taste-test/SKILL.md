@@ -24,8 +24,6 @@ Tests pass against fakes; users hit the real thing. You run the build the way it
 **Never point the app at a real backend.** No staging, no QA, no production: not for a read, not for a write. A walkthrough that needs a real backend is a `manual:` criterion, and the plan already lists those for a human.
 3. **Data rules.** Follow the fixture's environment rules, which come with the repo. Where it says nothing, or there is no fixture:
    - **Local data:** work on a copy, never the original.
-   - **Staging:** fair game, writes included.
-   - **Production:** read only, and only with access you already have. Never write, delete or trigger anything there.
    - **The user's running programs:** leave them alone. Stop only what you started.
    - A check that needs access you don't have, paid calls or a device is **couldn't try**.
 4. **Stay off the user's screen.** Don't take focus, open windows or raise dialogs they'd have to answer. A check that can't avoid it is **couldn't try**.
@@ -66,7 +64,7 @@ After each `risks.md` line, add its verdict (`→ pass`, `→ broke`, `→ could
 
 ## Second run
 
-Try again everything that broke or couldn't be tried, and each criterion the fixes touched. Anything still broken goes to the user, not to another fix round.
+Try again only the checks that broke and those the fixes touched. Anything still broken goes to the user, not to another fix round.
 
 ## Clean up
 

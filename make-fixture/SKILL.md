@@ -5,7 +5,7 @@ description: Reads an app repo and writes its browser walkthrough fixture (`.har
 
 # Make fixture
 
-Tier L runs skip the browser walkthrough when the repo has no committed fixture. You write one. A person reviews and commits it.
+Runs that change the screen skip the browser walkthrough when the repo has no committed fixture. You write one. A person reviews and commits it.
 
 ## Input
 
