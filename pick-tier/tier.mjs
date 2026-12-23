@@ -171,8 +171,7 @@ for (const file of [...configPaths].reverse()) {
     validate(c);
     config = merge(config, c);
   } catch (e) {
-    console.error(`workflow config ${file}: ${e.message}`);
-    process.exit(2);
+    fail(`workflow config ${file}: ${e.message}`);
   }
 }
 // A value that differs from the built-in default is marked.
