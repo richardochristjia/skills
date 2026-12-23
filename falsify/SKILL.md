@@ -1,6 +1,6 @@
 ---
 name: falsify
-description: Argues against review findings before anyone fixes them. For each must-fix finding it tries to reproduce it, asks who actually hits it and how bad that is, and picks the cheapest answer, which can be cutting the feature or leaving the finding open. It rejects findings whose only fix is a defensive check nothing shows is needed, and sends fixes that need a new rule or special case to the user. Read-only. Use between a review and its fixes, as the autopilot's falsify step, or for "falsify these findings", "do we really need to fix these", or "which of these review comments matter".
+description: Argues against review findings before anyone fixes them. For each must-fix finding it tries to reproduce it, asks who actually hits it and how bad that is, and picks the cheapest answer, which can be cutting the feature or leaving the finding open. It rejects findings whose only fix is a defensive check nothing shows is needed, and sends fixes that need a new rule or special case to the user. Never edits code. Use between a review and its fixes, as the autopilot's falsify step, or for "falsify these findings", "do we really need to fix these", or "which of these review comments matter".
 ---
 
 # Falsify
@@ -9,13 +9,13 @@ Reviewers are asked to find problems, so they always find some. You argue the ot
 
 ## Input
 
-- **The findings to rule on:** the review's must-fix list, with who raised each one.
+- **The findings to rule on:** the review's must-fix list, with who raised each one: in a plan folder, the **Act on** findings, confirmed risks and broken repo rules in `review.md`.
 - **The intent:** the plan folder or the PR description.
-- **The branch's diff** against its base.
+- **The branch's diff** against its base: the `BASE:` ref in `tier.md`; if that is missing or `(file list)`, `origin/<BASE_BRANCH>`, else the local branch; with no `tier.md`, the repo's default branch.
 
 ## For each finding
 
-1. **Reproduce it.** Run something that shows it happening: a test, a script, a live command. A finding nobody can show happening is unproven, however good the argument, and an unproven finding is never **fix**, except as **Limits** says. When a finding comes with a run, check that the run shows what the finding claims.
+1. **Reproduce it.** Run something that shows it happening: a test, a script, a live command. A finding nobody can show happening is unproven, however good the argument, and an unproven finding is never **fix**, except as **Limits** says. When a finding comes with a run, check that the run shows what the finding claims. A missing test is shown by breaking the code in a temp copy while the suite still passes.
 2. **Find who hits it.** Which caller or user, doing what, and how often. Trace the call site. If the input can't occur (checked upstream, ruled out by the types, or only in a setup nobody uses), it's hypothetical.
 3. **Weigh the harm.** What does someone see when it happens? From worst to mildest:
    - lost data or a wrong state
@@ -42,8 +42,8 @@ Without both, rule it **leave open**, or **dismiss** when the state can't happen
 
 ## Limits
 
-- **The repo's written rules stand.** A broken rule from its agent instructions or its lint stays **fix**.
-- **Security findings need a path, not a run.** Rule one with a plausible attacker path **fix** or **leave open**, never **dismiss** for lack of a reproduction.
+- **The repo's written rules stand.** A broken rule from its agent instructions or its lint stays **fix**; the cited line and rule are its proof.
+- **Security findings need a path, not a run.** Rule one with a plausible path (attacker, entry point, steps) **fix** or **leave open**, never **dismiss** for lack of a reproduction.
 
 ## Output
 
@@ -53,7 +53,7 @@ One line per finding, worst harm first:
 <verdict>: <the finding, short> (<who raised it>). <why: the run or the trace; say unproven or hypothetical when it is>
 ```
 
-Then three lists:
+Then these lists, and with a plan folder write the whole output to its `falsify.md`:
 
 - **For the fixer:** cut, narrow and fix.
 - **For the user:** your call, each with the rule the fix would add.
