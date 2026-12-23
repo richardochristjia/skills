@@ -233,7 +233,10 @@ const isTest = (f) => TEST.test(f);
 
 // Read the old file first: kept lines drive what is measured below.
 const prev = out && fs.existsSync(out) ? fs.readFileSync(out, "utf8").replace(/\r/g, "") : "";
-const kept = (key) => (prev.match(new RegExp(`^${key}: (.+) \\(user\\)$`, "m")) || [])[1];
+const kept = (key) => {
+  const v = (prev.match(new RegExp(`^${key}: (.+) \\(user\\)$`, "m")) || [])[1];
+  return key === "BASE_BRANCH" && v === "auto" ? undefined : v; // auto names no branch
+};
 
 const resolveBase = () => {
   if (kept("BASE_BRANCH")) return kept("BASE_BRANCH");
@@ -283,8 +286,13 @@ const numstat = (range) => {
 if (base) {
   mode = "measure";
   baseLabel = base === "auto" ? closestRef(baseBranch) : base;
-  numstat(`${baseLabel}...${end || "HEAD"}`);
-  if (!end) numstat("HEAD"); // Uncommitted work counts too.
+  if (end) numstat(`${baseLabel}...${end}`);
+  else {
+    // One diff from the fork point to the working tree: uncommitted work counts, net.
+    const fork = tryGit("merge-base", "--end-of-options", baseLabel, "HEAD");
+    if (!fork) fail(`cannot diff ${baseLabel}: unknown ref, no merge base, or not a git repository`);
+    numstat(fork);
+  }
 } else {
   for (const f of filesArg.split(",")) if (f.trim()) perFile.set(f.trim(), 0);
 }
