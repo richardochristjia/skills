@@ -1,6 +1,6 @@
 ---
 name: diagnose-bug
-description: Finds the cause of an everyday bug and proves it before anyone fixes it. Questions the ticket first, pins down what fails and how often, ranks the suspects with "not a bug" always among them, checks the cheapest first, reproduces the bug with a control, proves the smallest fix in that repro, and has a fresh helper try to break the answer. Ends with a short diagnosis and a fix plan for the user to approve. Never changes a checkout anyone works in. Use for a bug ticket, a Sentry issue or an error to explain, or for "diagnose this", "why does this happen", "find the root cause" or "is this a bug". Hard bugs and questions about a number go to orb's Research world.
+description: Finds the cause of an everyday bug and proves it before anyone fixes it. Questions the ticket first, pins down what fails and how often, ranks the suspects with "not a bug" always among them, checks the cheapest first, reproduces the bug with a control, proves the smallest fix in that repro, and has a fresh helper try to break the answer. Ends with a short diagnosis and a fix plan for the user to approve. Never changes a checkout anyone works in. Use for a bug ticket, a Sentry issue or an error to explain, or for "diagnose this", "why does this happen", "find the root cause" or "is this a bug". Not for questions about a number, or bugs that need a load test or a simulation.
 ---
 
 # Diagnose a bug
@@ -62,7 +62,7 @@ Start one helper agent with the notes and the repro. Its job is to break your an
 
 ## Too big for this
 
-Stop and say it needs Research when the cheap checks and one repro attempt don't prove a cause, when the question is about a rate or a number rather than a wrong result, or when it needs a load test or a simulation. Leave `diagnosis.md` complete, so the user can start a Research colony with it as input.
+Stop and say it needs deeper research when the cheap checks and one repro attempt don't prove a cause, when the question is about a rate or a number rather than a wrong result, or when it needs a load test or a simulation. Leave `diagnosis.md` complete, so that research can start from it.
 
 ## Never
 
@@ -82,4 +82,4 @@ Five bullets:
 
 Then the other suspects, each with what ruled it out, and anything still open. If it isn't a bug, say what it is and stop there.
 
-Otherwise end with a fix plan for the user to approve, in forge's shape: Problem, Solution, Acceptance criteria (one is that the repro passes), and a table of test cases. Once they approve, approve-plan takes it to a PR. In orb, add a plate item with `orb plate add "Approve the fix for <bug>" --verb approve`. As a colonist, report to your chief instead.
+Otherwise end with a fix plan for the user to approve, in forge's shape: Problem, Solution, Acceptance criteria (one is that the repro passes), and a table of test cases. Once they approve, approve-plan takes it to a PR.
