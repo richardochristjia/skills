@@ -74,7 +74,7 @@ Read `DELIVERY:` in `tier.md`. A run always works on a new branch, `local` inclu
 
 - `pr` — the default, described below.
 - `draft-pr` — as `pr`, but open it as a draft: `gh pr create --draft`, `glab mr create --draft`, and on Gitea a title prefixed `WIP: `. In the link-only fallback, say it was not opened as a draft.
-- `push` — push the branch and print its link; do not open a pull request. CI is still read.
+- `push` — push the branch and print its link; do not open a pull request. CI is still read; on GitHub with `gh run list --branch <branch> --commit <pushed sha>`, since `gh pr checks` needs a pull request.
 - `local` — commit on the branch only: no push, no link, CI skipped. The report says `branch <x>, not pushed`.
 
 **The default is GitHub.** `gh pr create` opens the pull request and `gh pr checks` reports CI. When the remote turns out to be something else, detection overrides the default. The default keeps this skill generic: it works on a GitHub repo with no setup, and on any other forge once the platform is detected.
