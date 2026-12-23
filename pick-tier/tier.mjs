@@ -236,7 +236,8 @@ const isTest = (f) => TEST.test(f);
 const prev = out && fs.existsSync(out) ? fs.readFileSync(out, "utf8").replace(/\r/g, "") : "";
 const kept = (key) => {
   const v = (prev.match(new RegExp(`^${key}: (.+?) \\(user\\)`, "m")) || [])[1];
-  return key === "BASE_BRANCH" && v === "auto" ? undefined : v; // auto names no branch
+  if (key !== "BASE_BRANCH") return v;
+  return v === "auto" ? undefined : v?.replace(/^origin\//, ""); // auto names no branch
 };
 
 const resolveBase = () => {
@@ -250,7 +251,7 @@ const resolveBase = () => {
   const local = ["main", "master"].filter((b) => tryGit("rev-parse", "-q", "--verify", `refs/heads/${b}`));
   return local.length === 1 ? local[0] : "auto";
 };
-const baseBranch = resolveBase();
+const baseBranch = resolveBase().replace(/^origin\//, "");
 
 // Of origin/<name> and <name>, the one HEAD is fewest commits ahead of.
 const closestRef = (name) => {

@@ -183,7 +183,7 @@ Branch a run starts from, is measured against and merges into.
 
 - **Type and values:** non-empty string
 - **Default:** `auto`: the branch `origin/HEAD` points to, else the one of `main` or `master` that exists locally, else it stays `auto` and the caller asks the host
-- **Effect on `tier.md`:** `BASE_BRANCH: <resolved name>`, marked ` (config)` when the key is not `auto`. A name already in the file is kept while the key is `auto`. `--base auto` measures against it.
+- **Effect on `tier.md`:** `BASE_BRANCH: <resolved name>`, without a leading `origin/`, marked ` (config)` when the key is not `auto`. A name already in the file is kept while the key is `auto`. `--base auto` measures against it.
 - **Read by:** approve-plan, ship-plan
 - **Validation:** empty or non-string: `baseBranch: must be a non-empty string`.
 
