@@ -143,4 +143,4 @@ A blocked run reports `<plan name>: blocked, <N> failing tests not listed` (or `
 - <test name> | <reason> | until YYYY-MM-DD
 ```
 
-End your final message with the report line. It is the only thing the user needs to read; the findings, the risks and the divergences stay in the plan folder.
+End your final message with the report line. When no pull request was opened, print the **Needs your call** items above it. Everything else stays in the plan folder.
