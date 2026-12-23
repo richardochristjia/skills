@@ -12,7 +12,8 @@
 // (see CONFIG.md); an invalid file or an unusable base exits 2.
 //
 // Four questions about the change add or remove steps: sensitive, screen, big,
-// docs only. Lines in --out ending (user) are kept and drive the result.
+// docs only. Lines in --out marked (user) are kept, without any note after the
+// mark, and drive the result.
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -234,7 +235,7 @@ const isTest = (f) => TEST.test(f);
 // Read the old file first: kept lines drive what is measured below.
 const prev = out && fs.existsSync(out) ? fs.readFileSync(out, "utf8").replace(/\r/g, "") : "";
 const kept = (key) => {
-  const v = (prev.match(new RegExp(`^${key}: (.+) \\(user\\)$`, "m")) || [])[1];
+  const v = (prev.match(new RegExp(`^${key}: (.+?) \\(user\\)`, "m")) || [])[1];
   return key === "BASE_BRANCH" && v === "auto" ? undefined : v; // auto names no branch
 };
 
@@ -351,7 +352,7 @@ const loop = kept("LOOP")
 const OLD_LABELS = { "Correctness review": "review", Simplify: "simplify", Fix: "fix", Push: "delivery" };
 const userModels = new Map();
 const unknownUserLines = [];
-for (const m of prev.matchAll(/^(?:\d+\.|-) (.+?) — (.+) \(user\)$/gm)) {
+for (const m of prev.matchAll(/^(?:\d+\.|-) (.+?) — (.+?) \(user\)/gm)) {
   const step =
     STEPS.find(([, label]) => m[1].startsWith(label))?.[0] ||
     Object.entries(OLD_LABELS).find(([label]) => m[1].startsWith(label))?.[1];
