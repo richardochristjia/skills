@@ -9,7 +9,7 @@ Lasting defaults for the workflow, in plain JSON (no comments). Only
 
 Highest first:
 
-1. Words at approval: `(user)` lines in `tier.md` and `--tier`.
+1. Words at approval: `(user)` lines in `tier.md` and `--full`.
 2. `<repo>/.agents/workflow.json` (repo = `git rev-parse --show-toplevel` of the working directory, else the working directory).
 3. `~/.agents/workflow.json`.
 4. Built-in defaults.
@@ -28,13 +28,13 @@ lists the files read, or `none`.
 Model for every step that has no entry of its own.
 
 - **Type and values:** non-empty string
-- **Default:** `sonnet`
-- **Effect on `tier.md`:** every Steps line without its own entry reads `<step> — <model>`; it gets ` (config)` when the model is not `sonnet`.
+- **Default:** `inherit` (the model of the session that runs the step)
+- **Effect on `tier.md`:** every Steps line without its own entry reads `<step> — <model>`; it gets ` (config)` when the model is not `inherit`.
 - **Read by:** ship-plan
 - **Validation:** not a non-empty string: `models.default: must be a non-empty string`.
 
 ```json
-{ "models": { "default": "haiku" } }
+{ "models": { "default": "fast-model" } }
 ```
 
 ### `models.<step>`
@@ -42,27 +42,13 @@ Model for every step that has no entry of its own.
 Model for one step id (see Step ids). Replaces `models.default` for that step.
 
 - **Type and values:** non-empty string, under a key from the Step ids list
-- **Default:** none, except `models.fix`
-- **Effect on `tier.md`:** that step's line reads `<step> — <model> (config)` when the model differs from the step's built-in default (`sonnet`, or `opus` for `fix`).
+- **Default:** none
+- **Effect on `tier.md`:** that step's line reads `<step> — <model> (config)` when the model is not `inherit`.
 - **Read by:** ship-plan
 - **Validation:** an id not in the list: `models.<key>: unknown key`; a non-string value: `models.<step>: must be a non-empty string`.
 
 ```json
-{ "models": { "build": "haiku" } }
-```
-
-### `models.fix`
-
-Model for the fix step.
-
-- **Type and values:** non-empty string
-- **Default:** `opus`
-- **Effect on `tier.md`:** the `Fix, once` line reads `Fix, once — <model>`, marked ` (config)` when it is not `opus`.
-- **Read by:** ship-plan
-- **Validation:** non-string: `models.fix: must be a non-empty string`.
-
-```json
-{ "models": { "fix": "sonnet" } }
+{ "models": { "build": "fast-model", "fix": "strong-model" } }
 ```
 
 ### `orchestrator.model`
@@ -76,7 +62,7 @@ Model the run's orchestrator uses.
 - **Validation:** non-string: `orchestrator.model: must be a non-empty string`.
 
 ```json
-{ "orchestrator": { "model": "opus" } }
+{ "orchestrator": { "model": "strong-model" } }
 ```
 
 ### `orchestrator.effort`
@@ -99,7 +85,7 @@ How a run ends. `pr` opens a pull request; `draft-pr` opens it as a draft; `push
 
 - **Type and values:** one of `pr`, `draft-pr`, `push`, `local`
 - **Default:** `pr`
-- **Effect on `tier.md`:** `DELIVERY: <mode>`, marked when not `pr`. `local` also moves `ci-status` to Skipped. See Delivery modes.
+- **Effect on `tier.md`:** `DELIVERY: <mode>`, marked when not `pr`. See Delivery modes.
 - **Read by:** ship-plan, approve-plan
 - **Validation:** other value: `delivery: must be one of pr, draft-pr, push, local`.
 
@@ -107,18 +93,18 @@ How a run ends. `pr` opens a pull request; `draft-pr` opens it as a draft; `push
 { "delivery": "local" }
 ```
 
-### `tier.force`
+### `tier.full`
 
-Raises the tier, like `--tier`. It never lowers it: the highest of `--tier`, this and the computed tier wins.
+Runs every check on every change, like `--full`. The walkthrough still needs a fixture, and `steps.skip` still applies.
 
-- **Type and values:** `S`, `M`, `L` or `null`
-- **Default:** `null` (no forcing)
-- **Effect on `tier.md`:** when it raises the tier, the `why:` signal says `forced by config (measured X: ...)`.
+- **Type and values:** `true` or `false`
+- **Default:** `false`
+- **Effect on `tier.md`:** `CHECKS: full (config)`.
 - **Read by:** pick-tier (`tier.mjs`)
-- **Validation:** other value: `tier.force: must be one of S, M, L`.
+- **Validation:** not a boolean: `tier.full: must be true or false`. The old key stops the run: `tier.force: replaced by tier.full (true or false)`.
 
 ```json
-{ "tier": { "force": "L" } }
+{ "tier": { "full": true } }
 ```
 
 ### `tier.substantialLines`
@@ -127,7 +113,7 @@ Changed lines that make a source file count as substantial.
 
 - **Type and values:** positive integer
 - **Default:** `10`
-- **Effect on `tier.md`:** the `substantial source files (N+ changed lines)` signal and the tier M/L cut.
+- **Effect on `tier.md`:** the `substantial source files (N+ changed lines)` signal, which decides `big`.
 - **Read by:** pick-tier (`tier.mjs`)
 - **Validation:** zero, negative or non-integer: `tier.substantialLines: must be a positive integer`.
 
@@ -135,23 +121,23 @@ Changed lines that make a source file count as substantial.
 { "tier": { "substantialLines": 50 } }
 ```
 
-### `tier.maxMediumFiles`
+### `tier.bigFiles`
 
-Most substantial source files a tier M change may have before it becomes tier L. The file-list estimate (no line counts) allows this plus 3.
+Most substantial source files a change may have before it counts as big. Only a measured diff can be big; a file-list estimate has no line counts.
 
 - **Type and values:** positive integer
-- **Default:** `5` (estimate limit `8`)
-- **Effect on `tier.md`:** moves the M/L boundary, so it can change `TIER:`, `LOOP:` and the Steps list.
+- **Default:** `5`
+- **Effect on `tier.md`:** adds or removes `big` in `CHECKS:`, so the structure and tests angles and the spec check.
 - **Read by:** pick-tier (`tier.mjs`)
-- **Validation:** zero, negative or non-integer: `tier.maxMediumFiles: must be a positive integer`.
+- **Validation:** zero, negative or non-integer: `tier.bigFiles: must be a positive integer`. The old key stops the run: `tier.maxMediumFiles: replaced by tier.bigFiles`.
 
 ```json
-{ "tier": { "maxMediumFiles": 8 } }
+{ "tier": { "bigFiles": 8 } }
 ```
 
 ### `tier.sensitivePaths`
 
-Extra regular expressions, tested case-insensitively against each changed path, added to the built-in sensitive list. A match makes the change tier L and a phased loop.
+Extra regular expressions, tested case-insensitively against each changed path, added to the built-in sensitive list. A match makes the change sensitive and the loop phased.
 
 - **Type and values:** array of regex strings
 - **Default:** `[]`
@@ -168,8 +154,8 @@ Extra regular expressions, tested case-insensitively against each changed path, 
 Replaces the computed build loop.
 
 - **Type and values:** `micro`, `simple`, `phased` or `null`
-- **Default:** `null` (computed from the tier, sensitive paths and phase count)
-- **Effect on `tier.md`:** `LOOP: <loop> (config)` when it differs from the computed loop.
+- **Default:** `null` (computed: sensitive is `phased`, more than 3 phases is `simple`, else `micro`)
+- **Effect on `tier.md`:** `LOOP: <loop> (config)` when it differs from the computed loop. A measured rewrite keeps the `LOOP:` line already there, because the build already ran.
 - **Read by:** approve-plan, ship-plan
 - **Validation:** other value: `loop: must be one of micro, simple, phased`.
 
@@ -183,7 +169,7 @@ Step ids to leave out of the run.
 
 - **Type and values:** array of step ids
 - **Default:** `[]`
-- **Effect on `tier.md`:** the step leaves the Steps list and joins Skipped. `review` also skips `falsify` and `fix`. An id the tier does not run anyway changes nothing.
+- **Effect on `tier.md`:** the step leaves the Steps list and joins Skipped. `review` also skips `falsify`, and `fix` too unless the walkthrough or the spec check still runs. `full (user)` overrides this key. An id the run does not list anyway changes nothing.
 - **Read by:** ship-plan
 - **Validation:** an unknown id: `steps.skip: unknown step id "x"`; `build`, `verify` or `delivery`: `steps.skip: step build cannot be skipped`.
 
@@ -193,12 +179,12 @@ Step ids to leave out of the run.
 
 ### `baseBranch`
 
-Branch a run starts from.
+Branch a run starts from, is measured against and merges into.
 
 - **Type and values:** non-empty string
-- **Default:** `auto` (the repo's detected default branch)
-- **Effect on `tier.md`:** `BASE_BRANCH: <value>`, marked when not `auto`.
-- **Read by:** approve-plan
+- **Default:** `auto`: the branch `origin/HEAD` points to, else the one of `main` or `master` that exists locally, else it stays `auto` and the caller asks the host
+- **Effect on `tier.md`:** `BASE_BRANCH: <resolved name>`, marked ` (config)` when the key is not `auto`. A name already in the file is kept while the key is `auto`. `--base auto` measures against it.
+- **Read by:** approve-plan, ship-plan
 - **Validation:** empty or non-string: `baseBranch: must be a non-empty string`.
 
 ```json
@@ -235,11 +221,11 @@ Folder of the committed fake backend the browser walkthrough runs against.
 
 ## Interactions
 
-- `--tier` and `tier.force` only raise the tier; the computed tier is never lowered.
-- `loop` replaces the computed loop whatever the tier.
-- `steps.skip: ["review"]` also skips `falsify` and `fix`.
-- `delivery: "local"` skips `ci-status`; the run still works on a new branch.
-- A `(user)` line in `tier.md` (a model or loop named at approval) beats `(config)` and survives a rewrite.
+- `--full` and a `(user)` `CHECKS:` line beat `tier.full`, which beats the measured answers.
+- `loop` replaces the computed loop whatever the checks.
+- `steps.skip: ["review"]` also skips `falsify`; `fix` stays when the walkthrough or the spec check still runs.
+- `delivery: "local"` pushes nothing; the run still works on a new branch.
+- A `(user)` line in `tier.md` (`CHECKS`, `LOOP`, `DELIVERY`, `ORCHESTRATOR`, `BASE_BRANCH`, `BRANCH_PREFIX`, `FIXTURE`, or a step line) beats `(config)`, survives a rewrite and drives what is measured.
 - Objects merge key by key across files, so a repo file can set `delivery` and still take `models` from the user file; arrays and scalars replace.
 
 ## `tier.md` lines
@@ -249,7 +235,7 @@ Folder of the committed fake backend the browser walkthrough runs against.
 | `CONFIG:` | the files read | `none` |
 | `DELIVERY:` | `delivery` | `pr` |
 | `ORCHESTRATOR:` | `orchestrator.model`, `orchestrator.effort` | `inherit high` |
-| `BASE_BRANCH:` | `baseBranch` | `auto` |
+| `BASE_BRANCH:` | `baseBranch` | `auto`, written resolved |
 | `BRANCH_PREFIX:` | `branchPrefix` | `none` |
 | `FIXTURE:` | `fixture` | `.harness/` |
 
@@ -268,8 +254,8 @@ If the host cannot be automated, `pr` and `draft-pr` fall back to printing the l
 
 ```json
 {
-  "models": { "default": "sonnet", "build": "haiku", "fix": "opus" },
-  "orchestrator": { "model": "opus", "effort": "high" },
+  "models": { "default": "inherit", "build": "fast-model", "fix": "strong-model" },
+  "orchestrator": { "model": "strong-model", "effort": "high" },
   "delivery": "draft-pr",
   "tier": { "substantialLines": 20, "sensitivePaths": ["(^|/)billing/"] },
   "steps": { "skip": ["browser-walkthrough"] },
@@ -281,7 +267,9 @@ If the host cannot be automated, `pr` and `draft-pr` fall back to printing the l
 
 ## Step ids
 
-`build`, `context-pack`, `review`, `falsify`, `fix`, `simplify`, `spec-check`, `verify`, `delivery`, `browser-walkthrough`, `ci-status`.
+In run order: `build`, `simplify`, `context-pack`, `browser-walkthrough`, `review`, `spec-check`, `falsify`, `fix`, `verify`, `delivery`.
+
+`ci-status` is no longer a step (delivery reports CI): a config that still names it in `models` or `steps.skip` stops as unknown.
 
 ## Validation errors
 

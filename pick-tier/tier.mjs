@@ -1,22 +1,19 @@
 #!/usr/bin/env node
-// Decide the tier of a change, from a diff or from a list of files.
+// Decide which checks a change needs, from a diff or from a list of files.
 //
-//   node tier.mjs --base origin/master            measure the branch diff
+//   node tier.mjs --base auto                     measure against the base branch
+//   node tier.mjs --base origin/develop           measure against a named ref
 //   node tier.mjs --files a.vue,b.ts              estimate from a file list
-//   node tier.mjs --base origin/master --out .plans/task/tier.md
+//   node tier.mjs --base auto --out .plans/task/tier.md
 //   node tier.mjs --files a.vue,b.ts --phases 4   count tasks.md phases for the loop
-//   node tier.mjs --files a.vue,b.ts --tier L     keep a user-declared tier
+//   node tier.mjs --files a.vue,b.ts --full       run every check
 //
 // Settings come from <repo>/.agents/workflow.json and ~/.agents/workflow.json
-// (see CONFIG.md); an invalid file exits 2 naming the key.
+// (see CONFIG.md); an invalid file or an unusable base exits 2.
 //
-// --tier is a user-declared tier: the result is the higher of it and the
-// computed tier, so a declared tier is never lowered.
-// The LOOP: line is a fixed rule on the final tier: tier S or M -> micro; tier
-// L with a sensitive path or more than 3 phases -> phased; every other tier L
-// -> simple. Prints the tier.md content. pick-tier adds judgement on top:
-// escalation when a step finds more than it measured.
-import { execSync } from "node:child_process";
+// Four questions about the change add or remove steps: sensitive, screen, big,
+// docs only. Lines in --out ending (user) are kept and drive the result.
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -32,34 +29,36 @@ const out = opt("--out");
 const end = opt("--end");
 const phasesArg = opt("--phases");
 const phases = phasesArg === null ? 0 : Number(phasesArg);
-if (phasesArg !== null && !Number.isInteger(phases)) {
-  console.error("--phases takes a whole number");
+const fail = (msg) => {
+  console.error(msg);
   process.exit(2);
-}
+};
+if (phasesArg !== null && !Number.isInteger(phases)) fail("--phases takes a whole number");
 const USAGE =
-  "usage: tier.mjs --base <ref> [--end <ref>] | --files <a,b,c> [--phases <n>] [--tier <S|M|L>] [--out <file>]";
-const declared = opt("--tier");
-if (args.includes("--tier") && !["S", "M", "L"].includes(declared)) {
-  console.error("--tier takes S, M or L");
-  console.error(USAGE);
-  process.exit(2);
-}
+  "usage: tier.mjs --base <ref|auto> [--end <ref>] | --files <a,b,c> [--phases <n>] [--full] [--out <file>]";
+if (args.includes("--tier")) fail(`--tier was removed; use --full to run every check\n${USAGE}`);
+if (!base && !filesArg) fail(USAGE);
 
-if (!base && !filesArg) {
-  console.error(USAGE);
-  process.exit(2);
-}
-
-const STEP_IDS = [
-  "build", "context-pack", "review", "falsify", "fix", "simplify",
-  "spec-check", "verify", "delivery", "browser-walkthrough", "ci-status",
+// In run order. A label never changes with the answers, so (user) lines match.
+const STEPS = [
+  ["build", "Build"],
+  ["simplify", "Simplify and deslop"],
+  ["context-pack", "Context pack"],
+  ["browser-walkthrough", "Browser walkthrough"],
+  ["review", "Review"],
+  ["spec-check", "Spec check"],
+  ["falsify", "Falsify"],
+  ["fix", "Fix, once"],
+  ["verify", "Verify"],
+  ["delivery", "Delivery"],
 ];
+const STEP_IDS = STEPS.map(([id]) => id);
 const UNSKIPPABLE = ["build", "verify", "delivery"];
 const DEFAULTS = {
-  models: { default: "sonnet", fix: "opus" },
+  models: { default: "inherit" },
   orchestrator: { model: "inherit", effort: "high" },
   delivery: "pr",
-  tier: { force: null, substantialLines: 10, maxMediumFiles: 5, sensitivePaths: [] },
+  tier: { full: false, substantialLines: 10, bigFiles: 5, sensitivePaths: [] },
   loop: null,
   steps: { skip: [] },
   baseBranch: "auto",
@@ -110,10 +109,12 @@ const validate = (c) => {
   if ("delivery" in c) oneOf(c.delivery, "delivery", ["pr", "draft-pr", "push", "local"]);
   if ("tier" in c) {
     const t = c.tier;
+    if (isObj(t) && "force" in t) bad("tier.force", "replaced by tier.full (true or false)");
+    if (isObj(t) && "maxMediumFiles" in t) bad("tier.maxMediumFiles", "replaced by tier.bigFiles");
     keys(t, "tier", Object.keys(DEFAULTS.tier));
-    if ("force" in t && t.force !== null) oneOf(t.force, "tier.force", ["S", "M", "L"]);
+    if ("full" in t && typeof t.full !== "boolean") bad("tier.full", "must be true or false");
     if ("substantialLines" in t) posInt(t.substantialLines, "tier.substantialLines");
-    if ("maxMediumFiles" in t) posInt(t.maxMediumFiles, "tier.maxMediumFiles");
+    if ("bigFiles" in t) posInt(t.bigFiles, "tier.bigFiles");
     if ("sensitivePaths" in t) {
       if (!Array.isArray(t.sensitivePaths)) bad("tier.sensitivePaths", "must be an array of strings");
       t.sensitivePaths.forEach((p, i) => {
@@ -146,13 +147,17 @@ const validate = (c) => {
   }
 };
 
-let repoRoot = process.cwd();
-try {
-  repoRoot = execSync("git rev-parse --show-toplevel", {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
-  }).trim();
-} catch {}
+// No shell: a ref from config or tier.md must never be expanded.
+const git = (...a) =>
+  execFileSync("git", a, { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], maxBuffer: 1 << 28 });
+const tryGit = (...a) => {
+  try {
+    return git(...a).trim();
+  } catch {
+    return null;
+  }
+};
+const repoRoot = tryGit("rev-parse", "--show-toplevel") || process.cwd();
 const configPaths = [
   path.join(repoRoot, ".agents", "workflow.json"),
   path.join(os.homedir(), ".agents", "workflow.json"),
@@ -188,9 +193,8 @@ const DOC = /\.(md|mdx|rst|txt)$/i;
 const TEST = /(\.test\.|\.spec\.|^tests?\/|__tests__\/|\/tests?\/)(\w*\.)?(ts|tsx|js|jsx|vue)$/i;
 const LOCK = /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock)$/i;
 
-// Tier L territory: authentication, authorization, the server, the database,
-// the pipeline. Routing, middleware, pages and components are everyday work:
-// a routing change with tests is tier M, not tier L.
+// Sensitive: authentication, authorization, the server API, the database and
+// the pipeline. Routing, middleware, pages and components are everyday work.
 const SENSITIVE = [
   /(^|\/)[^/]*auth[^/]*(\/|$)/i,
   /(^|\/)(login|session|session-?storage|permission|permissions|role|roles|acl)(\/|$)/i,
@@ -215,223 +219,225 @@ const SENSITIVE_ALL = [
 ];
 const isSensitive = (f) => SENSITIVE_ALL.some((re) => re.test(f));
 const isUserVisible = (f) => USER_VISIBLE.some((re) => re.test(f));
-const isDoc = (f) => DOC.test(f);
+// Markdown in a skill folder is what the agent runs, so it is code.
+const isSkill = (f) => {
+  if (!/\.mdx?$/i.test(f)) return false;
+  if (path.posix.basename(f) === "SKILL.md") return true;
+  for (let d = path.posix.dirname(f); d !== "." && d !== "/"; d = path.posix.dirname(d)) {
+    if (fs.existsSync(path.join(repoRoot, d, "SKILL.md"))) return true;
+  }
+  return false;
+};
+const isDoc = (f) => DOC.test(f) && !isSkill(f);
 const isTest = (f) => TEST.test(f);
 
-let files = [];
-let lines = 0;
-const perFile = new Map();
+// Read the old file first: kept lines drive what is measured below.
+const prev = out && fs.existsSync(out) ? fs.readFileSync(out, "utf8").replace(/\r/g, "") : "";
+const kept = (key) => (prev.match(new RegExp(`^${key}: (.+) \\(user\\)$`, "m")) || [])[1];
+
+const resolveBase = () => {
+  if (kept("BASE_BRANCH")) return kept("BASE_BRANCH");
+  if (config.baseBranch !== "auto") return config.baseBranch;
+  // An unmarked name was resolved earlier in this run.
+  const earlier = (prev.match(/^BASE_BRANCH: (\S+)$/m) || [])[1];
+  if (earlier && earlier !== "auto") return earlier;
+  const head = tryGit("symbolic-ref", "-q", "refs/remotes/origin/HEAD");
+  if (head) return head.replace(/^refs\/remotes\/origin\//, "");
+  const local = ["main", "master"].filter((b) => tryGit("rev-parse", "-q", "--verify", `refs/heads/${b}`));
+  return local.length === 1 ? local[0] : "auto";
+};
+const baseBranch = resolveBase();
+
+// Of origin/<name> and <name>, the one HEAD is fewest commits ahead of.
+const closestRef = (name) => {
+  if (name === "auto") fail("--base auto: no base branch found; set baseBranch or pass --base <ref>");
+  const refs = [`origin/${name}`, name]
+    .map((ref) => [ref, tryGit("rev-list", "--count", "--end-of-options", `${ref}..HEAD`)])
+    .filter(([, n]) => n !== null)
+    .sort((a, b) => a[1] - b[1]);
+  if (!refs.length) fail(`--base auto: base branch ${name} not found, locally or on origin`);
+  return refs[0][0];
+};
+
+const perFile = new Map(); // path -> changed lines, before IGNORED
 let mode = "estimate";
 let baseLabel = "";
 
+const numstat = (range) => {
+  let text;
+  try {
+    text = git("diff", "--numstat", "-z", "-M", "--end-of-options", range);
+  } catch {
+    fail(`cannot diff ${range}: unknown ref, no merge base, or not a git repository`);
+  }
+  const parts = text.split("\0");
+  for (let i = 0; i < parts.length; i++) {
+    const m = parts[i].match(/^(\d+|-)\t(\d+|-)\t([\s\S]*)$/);
+    if (!m) continue;
+    // A rename has an empty path, then the old and new names.
+    const f = m[3] || parts[(i += 2)];
+    perFile.set(f, (perFile.get(f) || 0) + (Number(m[1]) || 0) + (Number(m[2]) || 0));
+  }
+};
+
 if (base) {
   mode = "measure";
-  baseLabel = base;
-  const range = end
-    ? `${base}...${end}`
-    : `${base}...HEAD`;
-  const outp = execSync(
-    `git diff --numstat ${JSON.stringify(range)}`,
-    { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }
-  );
-  for (const line of outp.split("\n")) {
-    const m = line.match(/^(\d+|-)\t(\d+|-)\t(.+)$/);
-    if (!m) continue;
-    const f = m[3];
-    if (IGNORED.some((re) => re.test(f))) continue;
-    files.push(f);
-    const changed = (m[1] === "-" ? 0 : Number(m[1])) + (m[2] === "-" ? 0 : Number(m[2]));
-    lines += changed;
-    perFile.set(f, (perFile.get(f) || 0) + changed);
-  }
-  // Uncommitted work counts too.
-  const dirty = end
-    ? ""
-    : execSync("git diff --numstat HEAD", {
-        encoding: "utf8",
-        stdio: ["ignore", "pipe", "ignore"],
-      });
-  for (const line of dirty.split("\n")) {
-    const m = line.match(/^(\d+|-)\t(\d+|-)\t(.+)$/);
-    if (!m) continue;
-    const f = m[3];
-    if (IGNORED.some((re) => re.test(f))) continue;
-    if (!files.includes(f)) files.push(f);
-    const changed = (m[1] === "-" ? 0 : Number(m[1])) + (m[2] === "-" ? 0 : Number(m[2]));
-    lines += changed;
-    perFile.set(f, (perFile.get(f) || 0) + changed);
-  }
+  baseLabel = base === "auto" ? closestRef(baseBranch) : base;
+  numstat(`${baseLabel}...${end || "HEAD"}`);
+  if (!end) numstat("HEAD"); // Uncommitted work counts too.
 } else {
-  files = filesArg
-    .split(",")
-    .map((f) => f.trim())
-    .filter(Boolean)
-    .filter((f) => !IGNORED.some((re) => re.test(f)));
+  for (const f of filesArg.split(",")) if (f.trim()) perFile.set(f.trim(), 0);
 }
 
+const all = [...perFile.keys()];
+const files = all.filter((f) => !IGNORED.some((re) => re.test(f)));
+const lines = files.reduce((n, f) => n + perFile.get(f), 0);
 const sensitive = files.filter(isSensitive);
 const visible = files.filter(isUserVisible);
 const tests = files.filter(isTest);
-const docs = files.filter(isDoc);
-const sourceWithoutTest = files.filter(
-  (f) => !isTest(f) && !isDoc(f) && !LOCK.test(f)
-);
-// A file that changed by a line or two is not a big change, however many
-// files there are. A file with real work in it is.
-const SUBSTANTIAL_LINES = config.tier.substantialLines;
-const substantial =
-  perFile.size > 0
-    ? sourceWithoutTest.filter((f) => (perFile.get(f) || 0) >= SUBSTANTIAL_LINES)
-    : [];
-
-const docOnly = files.length > 0 && docs.length === files.length;
 const sourceFiles = files.filter((f) => !isTest(f) && !isDoc(f) && !LOCK.test(f));
-const smallAndSafe = sourceFiles.length <= 1 && sensitive.length === 0;
-const hasTestCoverage = tests.length > 0 || sourceFiles.length === 0;
+// A file that changed by a line or two is not a big change, however many there are.
+const SUBSTANTIAL_LINES = config.tier.substantialLines;
+const substantial = sourceFiles.filter((f) => perFile.get(f) >= SUBSTANTIAL_LINES);
+// Decided before lockfiles and package.json are dropped.
+const docOnly = all.length > 0 && all.every(isDoc);
 
-let tier;
-let why;
-if (docOnly) {
-  tier = "S";
-  why = "documentation only";
-} else if (smallAndSafe && hasTestCoverage) {
-  tier = "S";
-  why = "one source file, no sensitive path, and it has a test";
-} else if (
-  sensitive.length === 0 &&
-  (perFile.size > 0
-    ? substantial.length <= config.tier.maxMediumFiles
-    : sourceFiles.length <= config.tier.maxMediumFiles + 3)
-) {
-  tier = "M";
-  why = perFile.size > 0
-    ? `${substantial.length} substantial source files, no sensitive path`
-    : `${sourceFiles.length} source files, no sensitive path`;
-} else {
-  tier = "L";
-  why =
-    sensitive.length > 0
-      ? `touches ${sensitive[0]}`
-      : perFile.size > 0
-        ? `${substantial.length} substantial source files`
-        : `${sourceFiles.length} source files`;
+const answers = docOnly
+  ? ["docs"]
+  : [
+      sensitive.length > 0 && "sensitive",
+      visible.length > 0 && "screen",
+      mode === "measure" && substantial.length > config.tier.bigFiles && "big",
+    ].filter(Boolean);
+
+let checks = answers.join(", ") || "basic";
+let checksMark = "";
+if (args.includes("--full")) [checks, checksMark] = ["full", " (user)"];
+else if (kept("CHECKS")) [checks, checksMark] = [kept("CHECKS"), " (user)"];
+else if (config.tier.full) [checks, checksMark] = ["full", " (config)"];
+const words = checks.split(",").map((w) => w.trim());
+for (const w of words) {
+  if (!["basic", "docs", "full", "sensitive", "screen", "big"].includes(w)) {
+    fail(`${out}: CHECKS: unknown word ${JSON.stringify(w)}`);
+  }
+}
+const full = words.includes("full");
+const has = (w) => full || words.includes(w);
+const docs = !full && words.includes("docs");
+
+// Full does not invent sensitivity: the loop follows what was measured.
+const loopSensitive = full ? sensitive.length > 0 : !docs && words.includes("sensitive");
+const computedLoop = loopSensitive ? "phased" : phases > 3 ? "simple" : "micro";
+// In measure mode the build already ran, so its loop stands.
+const oldLoop = (prev.match(/^LOOP: (.+)$/m) || [])[1];
+const loop = kept("LOOP")
+  ? `${kept("LOOP")} (user)`
+  : mode === "measure" && oldLoop
+    ? oldLoop
+    : config.loop
+      ? `${config.loop}${mark(config.loop, computedLoop)}`
+      : computedLoop;
+
+// (user) step lines are read from Steps and Skipped alike. Old labels match by
+// their leading words.
+const OLD_LABELS = { "Correctness review": "review", Simplify: "simplify", Fix: "fix", Push: "delivery" };
+const userModels = new Map();
+const unknownUserLines = [];
+for (const m of prev.matchAll(/^(?:\d+\.|-) (.+?) — (.+) \(user\)$/gm)) {
+  const step =
+    STEPS.find(([, label]) => m[1].startsWith(label))?.[0] ||
+    Object.entries(OLD_LABELS).find(([label]) => m[1].startsWith(label))?.[1];
+  if (step) userModels.set(step, m[2]);
+  else unknownUserLines.push(m[0].replace(/^(\d+\.|-) /, ""));
 }
 
-const RANK = { S: 0, M: 1, L: 2 };
-// The higher of --tier, tier.force and the computed tier wins; the user's word
-// is named first on a tie.
-const raises = [
-  [declared, "declared by the user"],
-  [config.tier.force, "forced by config"],
-].filter(([t]) => t && RANK[t] > RANK[tier]);
-if (raises.length) {
-  const [t, who] = raises.reduce((a, b) => (RANK[b[0]] > RANK[a[0]] ? b : a));
-  why = `${who} (measured ${tier}: ${why})`;
-  tier = t;
+const fixture = kept("FIXTURE") || config.fixture;
+const hasFixture = fs.existsSync(path.resolve(repoRoot, fixture));
+const skip = new Set(checksMark === " (user)" && full ? [] : config.steps.skip);
+if (skip.has("review")) skip.add("falsify");
+const listed = new Set(UNSKIPPABLE);
+const add = (id, when = true) => when && !skip.has(id) && listed.add(id);
+if (!docs) {
+  add("simplify");
+  add("context-pack");
+  add("browser-walkthrough", has("screen") && hasFixture);
+  add("review");
+  add("spec-check", has("big"));
+  add("falsify");
+  // Fix needs something that can find work for it.
+  add("fix", ["review", "browser-walkthrough", "spec-check"].some((id) => listed.has(id)));
 }
 
-const computedLoop =
-  tier !== "L" ? "micro" : sensitive.length > 0 || phases > 3 ? "phased" : "simple";
-const loop = config.loop || computedLoop;
-const loopMark = config.loop ? mark(loop, computedLoop) : "";
-
-// Lines the user set by hand survive a rewrite and beat config.
-const prev = out && fs.existsSync(out) ? fs.readFileSync(out, "utf8") : "";
-const userSteps = new Map();
-for (const m of prev.matchAll(/^\d+\. (.+?) — .+ \(user\)$/gm)) userSteps.set(m[1], m[0].replace(/^\d+\. /, ""));
-const userLoop = prev.match(/^LOOP: (.+) \(user\)$/m);
-
-const STEPS = {
-  S: [
-    ["build", "Build (implement, unit test, lint, commit)"],
-    ["delivery", "Push and merge-request link"],
-    ["ci-status", "CI status"],
-  ],
-  M: [
-    ["build", "Build"],
-    ["context-pack", "Context pack"],
-    ["review", "Correctness review (one angle)"],
-    ["falsify", "Falsify"],
-    ["fix", "Fix, once"],
-    ["verify", "Verify"],
-    ["delivery", "Push and merge-request link"],
-    ["ci-status", "CI status"],
-  ],
-  L: [
-    ["build", "Build"],
-    ["context-pack", "Context pack"],
-    ["review", "Review (four angles, blast radius)"],
-    ["falsify", "Falsify"],
-    ["fix", "Fix, once"],
-    ["simplify", "Simplify and deslop"],
-    ["spec-check", "Spec check"],
-    ["verify", "Verify"],
-    ["delivery", "Push and merge-request link"],
-    ["browser-walkthrough", "Browser walkthrough"],
-    ["ci-status", "CI status"],
-  ],
-};
-const SKIPPED = {
-  S: ["plan", "context pack", "review", "browser walkthrough"],
-  M: ["four-angle interrogate", "blast radius", "browser walkthrough", "simplify", "spec check"],
-  L: [],
-};
-
-const skip = new Set(config.steps.skip);
-if (skip.has("review")) skip.add("falsify").add("fix");
-if (config.delivery === "local") skip.add("ci-status");
-const skippedNow = [];
 const stepLines = [];
-for (const [id, label] of STEPS[tier]) {
-  if (skip.has(id)) {
-    skippedNow.push(id.replace("-", " "));
+const skippedLines = [];
+for (const [id, label] of STEPS) {
+  const user = userModels.has(id) ? `${label} — ${userModels.get(id)} (user)` : null;
+  const noFixture = id === "browser-walkthrough" && !docs && has("screen") && !hasFixture;
+  if (listed.has(id)) {
+    const model = config.models[id] || config.models.default;
+    stepLines.push(user || `${label} — ${model}${mark(model, DEFAULTS.models.default)}`);
     continue;
   }
-  const dflt = id === "fix" ? DEFAULTS.models.fix : DEFAULTS.models.default;
-  const model = config.models[id] || config.models.default;
-  stepLines.push(userSteps.get(label) || `${label} — ${model}${mark(model, dflt)}`);
+  if (noFixture) skippedLines.push(`browser walkthrough: no fixture at ${fixture}`);
+  if (user) skippedLines.push(user);
+  else if (!noFixture) skippedLines.push(id.replace("-", " "));
 }
-const skippedAll = [...SKIPPED[tier], ...skippedNow];
+skippedLines.push(...unknownUserLines);
+
+const angles = !listed.has("review")
+  ? "none"
+  : [
+      "correctness",
+      has("sensitive") && "security",
+      has("big") && "structure",
+      has("big") && "tests",
+      has("sensitive") && "check-impact",
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+// A (user) line wins over the config value.
+const setting = (key, value, note) =>
+  `${key}: ${kept(key) ? `${kept(key)} (user)` : `${value}${note}`}`;
+const list = (a) => (a.length ? a.join(", ") : "none");
 
 const md = `# Tier
 
-TIER: ${tier}
-LOOP: ${userLoop ? `${userLoop[1]} (user)` : `${loop}${loopMark}`}
+CHECKS: ${checks}${checksMark}
+ANGLES: ${angles}
+LOOP: ${loop}
 MODE: ${mode}
 BASE: ${baseLabel || "(file list)"}
 FILES: ${files.length}
 SOURCE: ${sourceFiles.length}
 LINES: ${lines > 0 ? `+${lines}` : "(not measured)"}
 CONFIG: ${configPaths.length ? configPaths.join(", ") : "none"}
-DELIVERY: ${config.delivery}${mark(config.delivery, DEFAULTS.delivery)}
-ORCHESTRATOR: ${config.orchestrator.model} ${config.orchestrator.effort}${mark(config.orchestrator, DEFAULTS.orchestrator)}
-BASE_BRANCH: ${config.baseBranch}${mark(config.baseBranch, DEFAULTS.baseBranch)}
-BRANCH_PREFIX: ${config.branchPrefix || "none"}${mark(config.branchPrefix, DEFAULTS.branchPrefix)}
-FIXTURE: ${config.fixture}${mark(config.fixture, DEFAULTS.fixture)}
+${setting("DELIVERY", config.delivery, mark(config.delivery, DEFAULTS.delivery))}
+${setting("ORCHESTRATOR", `${config.orchestrator.model} ${config.orchestrator.effort}`, mark(config.orchestrator, DEFAULTS.orchestrator))}
+${setting("BASE_BRANCH", baseBranch, mark(config.baseBranch, DEFAULTS.baseBranch))}
+${setting("BRANCH_PREFIX", config.branchPrefix || "none", mark(config.branchPrefix, DEFAULTS.branchPrefix))}
+${setting("FIXTURE", config.fixture, mark(config.fixture, DEFAULTS.fixture))}
 
 ## Signals
-- why: ${why}
-- sensitive: ${sensitive.length ? sensitive.join(", ") : "none"}
-- user-visible: ${visible.length ? visible.join(", ") : "none"}
-- tests: ${tests.length ? tests.join(", ") : "none"}
-- changed source files without a test: ${
-    sourceWithoutTest.length ? sourceWithoutTest.join(", ") : "none"
-  }
+- sensitive: ${list(sensitive)}
+- user-visible: ${list(visible)}
+- tests: ${list(tests)}
+- changed source files without a test: ${list(sourceFiles)}
 - substantial source files (${SUBSTANTIAL_LINES}+ changed lines): ${
-    substantial.length ? substantial.join(", ") : "none"
-  }
+  mode === "measure" ? list(substantial) : "not measured"
+}
 
 ## Steps
 ${stepLines.map((s, i) => `${i + 1}. ${s}`).join("\n")}
 
 ## Skipped
-${skippedAll.length ? skippedAll.map((s) => `- ${s}`).join("\n") : "- none"}
+${skippedLines.length ? skippedLines.map((s) => `- ${s}`).join("\n") : "- none"}
 `;
 
 if (out) {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, md);
-  console.log(`tier ${tier} -> ${out}`);
+  console.log(`checks ${checks} -> ${out}`);
 } else {
   process.stdout.write(md);
 }
