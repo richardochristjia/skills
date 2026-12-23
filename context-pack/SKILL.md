@@ -9,7 +9,7 @@ Eight cold-start agents re-reading the same seven files cost 39.5M cache-read to
 
 ## Input
 
-- The repo and the base ref (the same base the review uses).
+- The repo and the base ref, `$BASE`: the `BASE:` ref in `tier.md`; if that is missing or `(file list)`, `origin/<BASE_BRANCH>`, else the local branch; with no `tier.md`, the repo's default branch.
 - The plan folder, if there is one: `.plans/<task>/plan.md`.
 
 ## Build it
@@ -39,7 +39,7 @@ Write `.plans/<task>/context-pack.md`:
 ```markdown
 # Context pack
 
-BASE: origin/master
+BASE: origin/develop
 CHANGED: 7 files, +283/-32
 
 ## What this change does
