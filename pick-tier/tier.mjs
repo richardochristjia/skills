@@ -380,7 +380,7 @@ const stepLines = [];
 const skippedLines = [];
 for (const [id, label] of STEPS) {
   const user = userModels.has(id) ? `${label} — ${userModels.get(id)} (user)` : null;
-  const noFixture = id === "browser-walkthrough" && !docs && has("screen") && !hasFixture;
+  const noFixture = id === "browser-walkthrough" && !docs && has("screen") && !hasFixture && !skip.has(id);
   if (listed.has(id)) {
     const model = config.models[id] || config.models.default;
     stepLines.push(user || `${label} — ${model}${mark(model, DEFAULTS.models.default)}`);
