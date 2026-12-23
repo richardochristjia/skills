@@ -131,7 +131,7 @@ Short, so the user reads all of it. Put these at the top, before the repo's usua
 - **Summary:** what changed, at most 5 bullets.
 - **How it was tried:** what the browser walkthrough did and saw, in a few lines, with the pictures it produced, and the commands to try it yourself.
 - **When `design.md` exists,** "How it was tried" also has a before/after table: `consistency.mjs` FAIL and WARN counts (page or app filter), and the rubric score for app screens and native. Name screenshots by path under `.plans/<task>/taste/`; attaching images is left to the human.
-- **Needs your call:** at most 5 items, worst first. Anything still broken after the retry, checks it couldn't try, fixes held back because they need a new rule, proposed Record changes, divergences, open risks (`risks.md` lines not marked `→ pass`), and open findings worth a look. If there are more, say how many and that they're in the plan folder.
+- **Needs your call:** at most 5 items, worst first. Anything still broken after the retry, checks it couldn't try, a walkthrough skipped for lack of a fixture (step 6), fixes held back because they need a new rule, proposed Record changes, divergences, open risks (`risks.md` lines not marked `→ pass`), and open findings worth a look. If there are more, say how many and that they're in the plan folder.
 
 Everything else stays in the plan folder: every divergence note, open and dismissed finding, and the full risk list.
 
