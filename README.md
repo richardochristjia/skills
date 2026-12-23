@@ -47,7 +47,7 @@ After the build, **pick-tier** asks four questions about the measured change:
 | Sensitive (login, permissions, server API, database, CI)? | adds a security review and check-impact |
 | Changes the screen, and the repo has a fixture? | tries the app before the review, then retries what broke or what a fix touched |
 | Big (more than 5 files with 10 or more changed lines, not counting tests and docs)? | adds structure and test reviews and a spec check |
-| Docs only? Markdown in a skill folder counts as code | skips tidy, context pack, review, falsify and fix |
+| Docs only? Markdown in a skill folder and `requirements.txt` count as code | skips tidy, context pack, review, falsify and fix |
 
 A failing test blocks the pull request unless `.agents/known-failures.md` lists
 it with a reason and an end date.

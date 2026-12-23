@@ -190,6 +190,8 @@ const IGNORED = [
   /(^|\/)package\.json$/,
 ];
 const DOC = /\.(md|mdx|rst|txt)$/i;
+// Text files that decide what gets installed or built.
+const BUILD_TXT = /(^|\/)((requirements|constraints)[^/]*\.txt|requirements\/.+\.txt|CMakeLists\.txt)$/i;
 const TEST = /(\.test\.|\.spec\.|^tests?\/|__tests__\/|\/tests?\/)(\w*\.)?(ts|tsx|js|jsx|vue)$/i;
 const LOCK = /(^|\/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock)$/i;
 
@@ -228,7 +230,7 @@ const isSkill = (f) => {
   }
   return false;
 };
-const isDoc = (f) => DOC.test(f) && !isSkill(f);
+const isDoc = (f) => DOC.test(f) && !BUILD_TXT.test(f) && !isSkill(f);
 const isTest = (f) => TEST.test(f);
 
 // Read the old file first: kept lines drive what is measured below.
