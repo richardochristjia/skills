@@ -11,7 +11,7 @@ A disciplined workflow for implementing multi-phase coding tasks. `tasks.md` tra
 
 **Arguments:** `$ARGUMENTS` — the plan (a `.plans/<task>/` path or slug). Always run the whole plan.
 
-Picked by pick-tier when the tier is L, with no sensitive path and 3 phases or fewer (or no phase count).
+Picked by pick-tier when the change touches no sensitive path and the plan has more than 3 phases.
 
 **Read `task-loop-rules.md` in this skill's folder first.** It holds the project commands, constraints, concepts, task-list discipline, and finishing steps all three task loops share. This file adds only what is specific to this loop.
 
@@ -43,9 +43,9 @@ Picked by pick-tier when the tier is L, with no sensitive path and 3 phases or f
 
 3.5. **Audit.** Re-read `tasks.md`. Any task in this phase not `[x]` means you drifted: return to step 3 with it. The list must be clean before you test or commit.
 
-4.  **Verify.** Run the full `test` suite and fix failures before proceeding. If a phase must end with a broken build (a refactor spanning phases), first try reordering tasks so every phase ends green; accept a red phase boundary only when no order allows it.
+4.  **Verify.** Run the full `test` suite and settle failures as **Failing tests** in the rules file says. If a phase must end with a broken build (a refactor spanning phases), first try reordering tasks so every phase ends green; accept a red phase boundary only when no order allows it.
 
-5.  **Commit and sync.** On a green build: `commit` with a Conventional Commit message, `<type>(<scope>): <summary>`, one per phase, with the phase named in the summary or body, then `sync` (resolve conflicts, re-test, commit the merge). On a red build: skip both and commit at the next phase that builds.
+5.  **Commit and sync.** On a build that passes: `commit` with a Conventional Commit message, `<type>(<scope>): <summary>`, one per phase, with the phase named in the summary or body, then `sync` (resolve conflicts, re-test, commit the merge). On a broken build: skip both and commit at the next phase that builds; the last phase always commits.
 
 6.  **Go to step 1.**
 

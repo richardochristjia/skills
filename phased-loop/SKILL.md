@@ -11,7 +11,7 @@ A disciplined workflow for implementing multi-phase coding tasks. `tasks.md` tra
 
 **Arguments:** `$ARGUMENTS` — the plan (a `.plans/<task>/` path or slug). Always run the whole plan.
 
-Picked by pick-tier when the tier is L and the change touches a sensitive path or has more than 3 phases.
+Picked by pick-tier when the change touches a sensitive path.
 
 **Read `task-loop-rules.md` in this skill's folder first.** It holds the project commands, constraints, concepts, task-list discipline, and finishing steps all three task loops share. This file adds only what is specific to this loop.
 
@@ -60,9 +60,9 @@ Resolve every judgement call yourself. The rules file says when one needs a dive
 
 3.5. **Audit.** Re-read `tasks.md`. Any task in this phase not `[x]` means you drifted: return to step 3 with it. The list must be clean before you test or commit.
 
-4.  **Test.** Run the full `test` suite; all tests pass. Fix any failure before going on.
+4.  **Test.** Run the full `test` suite and settle failures as **Failing tests** in the rules file says.
 
-5.  **Commit and sync.** `commit` with a Conventional Commit message, `<type>(<scope>): <summary>`, one per phase, with the phase named in the summary or body, then `sync` (resolve conflicts, re-test, commit the merge). Commit only green code.
+5.  **Commit and sync.** `commit` with a Conventional Commit message, `<type>(<scope>): <summary>`, one per phase, with the phase named in the summary or body, then `sync` (resolve conflicts, re-test, commit the merge). Commit only once the failures are settled.
 
 6.  **Go to step 1.**
 

@@ -1,6 +1,6 @@
 # Orchestrated mode
 
-You are the **orchestrator**: you own the loop, subagents (the `Agent` tool) do the work. Your context stays lean — you read `tasks.md`, `git status`, and subagent reports. Source files, diffs, and test output stay inside subagents.
+You are the **orchestrator**: you own the loop, subagents do the work. If you can't start one, run its step yourself. Your context stays lean — you read `tasks.md`, `git status`, and subagent reports. Source files, diffs, and test output stay inside subagents.
 
 Use the subagent model the user names; otherwise inherit. Run subagents **sequentially** — parallel ones collide on shared files.
 
@@ -25,7 +25,7 @@ Every prompt carries:
 - **The job**: "You are a subagent — run solo." plus the loop step(s) it runs from this skill's SKILL.md (give the subagent its absolute path) plus the shared rules in task-loop-rules.md in this skill's folder (absolute path), and for task subagents the exact task line(s) it owns.
 - **Recap**: 2–4 sentences on what earlier units changed, drawn from their reports.
 - **Blocked rule**: if something cannot be done as planned and no obvious solution aligns with the request, stop and return `BLOCKED: <question + options>`.
-- **Report shape**: ≤5 lines — files touched, `check`/`test` result, risks added, notes for the next unit.
+- **Report shape**: ≤5 lines — files touched, `check`/`test` result, risks added, notes for the next unit. Unlisted failing tests are named in full, outside those lines.
 
 Task subagents implement only their lines, run `check` (plus the tests nearest the change), tick each owned line the moment it's done, and add discovered work as new `- [ ]` lines.
 
