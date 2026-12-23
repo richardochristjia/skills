@@ -42,7 +42,7 @@ Each reviewer gets one angle:
 
 Start them one at a time, correctness first, and wait for each report before starting the next. If you can't start helpers, review each angle yourself, one after another.
 
-Each reviewer runs on the model the caller names; otherwise name no model. It reads the context pack first, stays inside the 12-call budget, cites `file:line` for every finding and backs it with proof. It never edits the repo; proof scripts go in a temp folder outside it.
+Each reviewer runs on the model the caller names; otherwise name no model. It reads the context pack first, stays inside the 12-call budget, cites `file:line` for every finding and backs it with proof. It never edits the repo; proof scripts go in a temp folder outside it. Never contact a real backend, use the user's credentials, or push.
 
 Read `references/reviewer-prompt.md` and fill in the same template for every reviewer with its angle, the stated intent, the context pack or the diff, the rubric from `references/rubric.md`, and the code-quality lens from `references/code-quality-review.md`.
 
