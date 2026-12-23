@@ -8,7 +8,7 @@ Use the subagent model the user names; otherwise inherit. Run subagents **sequen
 
 | Step | Runner |
 |---|---|
-| 1. Check status | You — `Read` `tasks.md` |
+| 1. Check status | You — read `tasks.md` |
 | 2. Code check | **Check subagent** |
 | 3. Implement | **Task subagents**, one per green unit |
 | 3.5 Audit | You — re-read `tasks.md`, `git status --short` |

@@ -9,7 +9,7 @@ argument-hint: "<.plans/task or slug>"
 
 A fast path for simple phased plans. Trades per-phase safety checkpoints for wall-clock time: no builds, tests, or commits until every phase is done, then one verification pass and one commit. `tasks.md` tracks progress in real time.
 
-**Arguments:** `$ARGUMENTS` — the plan (a `.plans/<task>/` path or slug). Always run the whole plan.
+**Argument:** the plan (a `.plans/<task>/` path or slug). Always run the whole plan.
 
 Picked by pick-tier when the change touches no sensitive path and the plan has 3 phases or fewer.
 
@@ -25,7 +25,7 @@ Picked by pick-tier when the change touches no sensitive path and the plan has 3
 
 **Repeat until every task is complete.** Work per phase, top to bottom.
 
-1.  **Check status.** `Read` `tasks.md`. Every task `[x]` → go to **Final verification**. Otherwise start at the next task.
+1.  **Check status.** Read `tasks.md`. Every task `[x]` → go to **Final verification**. Otherwise start at the next task.
 
 2.  **Gather** what the current task needs: the spec section it implements and the code it touches.
 

@@ -15,7 +15,7 @@ The visual work uses **taste** (the design-taste-frontend skill). Its commands a
 
 Do this before any question.
 
-- Find `<taste>`: the folder the harness reports when it loads the design-taste-frontend skill (Claude Code shows it as the skill's base directory). If the harness reports none, use the `design-taste-frontend` folder next to this skill's folder.
+- Find `<taste>`: the folder the harness reports when it loads the design-taste-frontend skill. If the harness reports none, use the `design-taste-frontend` folder next to this skill's folder.
 - Run `node --version`. Taste needs Node 22 or later.
 - Look for Chrome, Edge or Chromium.
 - Taste or Node missing, or taste found without `scripts/start.mjs` or `scripts/consistency.mjs`: say which one is missing, print "Update the design-taste-frontend skill to the latest release with the tool you installed it with.", and stop.

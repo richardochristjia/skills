@@ -120,7 +120,7 @@ status: done | failed | skipped | blocked
 outcome: <one line>
 ```
 
-On start, read that file. The last entry per step wins: skip every step whose last entry is `done`; `blocked` and `failed` steps run again, so running `/ship-plan` again after a blocked run resumes at verify. A run that was interrupted — by a usage limit, a sleep, a crash — continues from the checkpoint instead of starting over. This is what makes a run survive the kind of death that left the traced run with no pull request.
+On start, read that file. The last entry per step wins: skip every step whose last entry is `done`; `blocked` and `failed` steps run again, so running ship-plan again after a blocked run resumes at verify. A run that was interrupted — by a usage limit, a sleep, a crash — continues from the checkpoint instead of starting over. This is what makes a run survive the kind of death that left the traced run with no pull request.
 
 ## The pull request description
 

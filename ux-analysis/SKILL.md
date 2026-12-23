@@ -37,7 +37,7 @@ Keep everything in `.plans/<task>/ux/` (git ignores it): `frame.md`, `shots/`, `
 
 ## 4. Two evaluators
 
-Start two helpers with only the frame, the screenshots, the app URL, the repo path and the paths to `references/rules.md` and `references/methods.md`. They don't see each other's notes, your hunches or the data. Both evaluators and the verifier are mandatory. Never do them yourself. If a helper can't start, stop and tell the user.
+Start two helpers, one after the other, with only the frame, the screenshots, the app URL, the repo path and the paths to `references/rules.md` and `references/methods.md`. They don't see each other's notes, your hunches or the data. Both evaluators and the verifier are mandatory. Never do them yourself. If a helper can't start, stop and tell the user.
 
 - **Heuristic lens:** Nielsen's ten as labels, applied to each step.
 - **Cognitive walkthrough:** the four questions at each step.

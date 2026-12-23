@@ -21,7 +21,7 @@ Fix every failure your change caused. A failure left passes only when `.agents/k
 
 ## Concepts
 
-**Task list** — The file `.plans/<task>/tasks.md`, edited with `Edit`:
+**Task list** — The file `.plans/<task>/tasks.md`, edited in place:
 
 ```markdown
 ## Research
@@ -56,7 +56,7 @@ Add a line the moment you notice the risk, with where it lives and how to check 
 
 **One task, one tick.** Update `tasks.md` at the moment a decision is made, never retroactively:
 
-- Task done → `Edit` its line to `- [x]` immediately, before starting the next task.
+- Task done → edit its line to `- [x]` immediately, before starting the next task.
 - Discovered work, or a task bigger than expected → add `- [ ]` lines (or a new `##` phase) right away, then continue with whichever task is now next.
 - Task no longer needed → `- [x] CANCELLED: <description>`.
 - Task belongs in another phase → move the line under that header.
