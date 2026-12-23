@@ -40,7 +40,7 @@ Each reviewer gets one angle:
 | Reviewer C | Structure | Structural Integrity; Complexity Budget; the code-quality lens |
 | Reviewer D | Tests | Verification |
 
-Start them one per turn, correctness first. If you can't start helpers, review each angle yourself, one after another.
+Start them one at a time, correctness first, and wait for each report before starting the next. If you can't start helpers, review each angle yourself, one after another.
 
 Each reviewer runs on the model the caller names; otherwise name no model. It reads the context pack first, stays inside the 12-call budget, cites `file:line` for every finding and backs it with proof. It never edits the repo; proof scripts go in a temp folder outside it.
 
