@@ -19,7 +19,7 @@ Before the dialogue, run the **pick-tier** skill in estimate mode: `tier.mjs --f
 
 - **No dialogue** — docs only (`CHECKS: docs`), or trivial (one file, not sensitive, nothing visible). Trace the code, state in a few lines what changes and where, and present the short plan.
 - **Short plan** — the default. Ask at most **two** questions, and only about choices that change the code; decide everything else yourself and write the decision down.
-- **Full plan** — sensitive, more than 3 phases, or the user asks for one. Explore, challenge, present the full plan.
+- **Full plan** — sensitive (`sensitive` in `CHECKS:`; under `full`, a `sensitive:` signal other than `none`), more than 3 phases, or the user asks for one. Explore, challenge, present the full plan.
 
 If the depth turns out wrong once you know more (check the phase count again while drafting), change it and say so in the plan.
 
