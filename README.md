@@ -95,4 +95,6 @@ make-fixture/   writes the committed browser fixture for a repo, for a person to
 diagnose-bug/    finds and proves the cause of a bug, then hands over a fix plan
 unslop/          cuts AI tells from writing
 wait-what/       restates the last message in plain language
+correct/         fixes mistakes made twice or more with a design change or a check, only when you ask
+test-skill/      compares the old and new version of a skill on one task, only when you ask
 ```
