@@ -5,9 +5,9 @@ description: "Has four agents review the same code change independently, each fr
 
 # Interrogate
 
-Spawn four reviewers on the same model to adversarially review code changes. Each owns one angle, so they don't all find the same things. A problem raised from two angles independently is the strongest signal. Spawn all four by default, however small the diff: a small diff is cheap to review, and the angles exist so no single reader decides what's worth checking. The deliverable is a synthesized verdict. Do NOT auto-apply changes.
+Start four reviewers on the same model to adversarially review code changes. Each owns one angle, so they don't all find the same things. A problem raised from two angles independently is the strongest signal. Start all four by default, however small the diff: a small diff is cheap to review, and the angles exist so no single reader decides what's worth checking. The deliverable is a synthesized verdict. Do NOT auto-apply changes.
 
-**One-angle mode.** When the caller names a single angle — a small, everyday change where one careful reader is enough — spawn only that reviewer and skip the synthesis across angles. Say in the report that the review was single-angle, and which angle it was.
+**One-angle mode.** When the caller names a single angle, you are that reviewer: start no helper, follow `references/reviewer-prompt.md` yourself, skip Steps 3 and 4, and still do Step 5. With a plan folder, append your sorted findings to its `review.md` under a heading naming the angle. Say in the report that the review was single-angle, and which angle it was.
 
 **The context pack.** When `.plans/<task>/context-pack.md` exists, the reviewers read that instead of re-deriving the repository. It holds the diff, the touched files, the API contracts and the test entry points, each with a `file:line` anchor. A reviewer may open a file when the pack points at it, but must not go hunting: the pack exists so the review costs a fraction of a cold start. If there is no pack, build the diff as in Step 1 and say the pack was missing.
 
@@ -16,37 +16,33 @@ Spawn four reviewers on the same model to adversarially review code changes. Eac
 Identify what to review from context:
 
 - If the user points at specific files or a diff, use that.
-- If on a feature branch, run `git diff main...HEAD` (or the appropriate base branch) for the full changeset.
+- If on a feature branch, run `git diff <base>...HEAD` for the full changeset. `<base>` is the `BASE:` ref in `tier.md`; if that is missing or `(file list)`, `origin/<BASE_BRANCH>`, else the local branch; with no `tier.md`, the repo's default branch.
 - If the user's message references recent work, gather the relevant files.
 
 Package the diff or file contents with any surrounding context files the reviewers need to understand the code.
 
 Prefer the context pack over the diff when it exists: read `.plans/<task>/context-pack.md` and hand that to the reviewers as the code under review.
 
-**Call budget.** A reviewer gets at most 8 tool calls to explore. If it needs more, it must say what it could not check, rather than spend the budget. A reviewer that greps the whole repository has failed the review, not the diff.
+**Call budget.** A reviewer gets at most 12 tool calls to explore. If it needs more, it must say what it could not check, rather than spend the budget. A reviewer that greps the whole repository has failed the review, not the diff.
 
 ## Step 2, Intent
 
-Before spawning reviewers, state the intent in one clear paragraph from the user's message, commit messages, the PR description if one exists, and the code. If you're unsure about the intent, take it from the plan, the PR description, or the commits, and say which. Don't stop to ask.
+Before starting reviewers, state the intent in one clear paragraph from the user's message, commit messages, the PR description if one exists, and the code. If you're unsure about the intent, take it from the plan, the PR description, or the commits, and say which. Don't stop to ask.
 
-## Step 3, Spawn Reviewers
+## Step 3, Start Reviewers
 
-Launch the reviewers in a single message with the `Agent` tool, each with one angle:
+Each reviewer gets one angle:
 
-| Subagent | Angle | Rubric sections it goes deepest on |
+| Reviewer | Angle | Rubric sections it goes deepest on |
 |----------|-------|------------------------------------|
 | Reviewer A | Correctness | Correctness; Root Causes vs. Symptoms |
 | Reviewer B | Security | Security |
 | Reviewer C | Structure | Structural Integrity; Complexity Budget; the code-quality lens |
 | Reviewer D | Tests | Verification |
 
-In one-angle mode, launch only the reviewer for that angle.
+Start them one per turn, correctness first. If you can't start helpers, review each angle yourself, one after another.
 
-**One reviewer per turn.** The harness takes one subagent call per turn; calls issued in a burst are rejected. Launch the reviewers one per turn, correctness first, and only spend a fan-out token if the harness grants one.
-
-All reviewers run on the model the caller names, or `sonnet` by default: a review is reading and reasoning over a prepared pack, not deciding what to build. Each gets `subagent_type: "general-purpose"` and is told to read only: no edits. If the `Agent` tool rejects the model, use the closest valid one from the error message and say so. Don't block the review on it.
-
-Each reviewer is told to read the context pack first, to stay inside the 8-call budget, and to cite `file:line` for every finding.
+Each reviewer runs on the model the caller names; otherwise name no model. It reads the context pack first, stays inside the 12-call budget, cites `file:line` for every finding and backs it with proof. It never edits the repo; proof scripts go in a temp folder outside it.
 
 Read `references/reviewer-prompt.md` and fill in the same template for every reviewer with its angle, the stated intent, the context pack or the diff, the rubric from `references/rubric.md`, and the code-quality lens from `references/code-quality-review.md`.
 
@@ -58,7 +54,7 @@ As results come back, build a unified picture. Parse every reviewer's findings. 
 
 You are the lead reviewer, a pragmatic senior engineer, not a neutral aggregator. Read `references/lead-judgment.md` for the full framework. Put every finding in one of four buckets, with the reviewer(s) that raised it and a one-line rationale.
 
-- **Act on**. Real issues affecting correctness, security, or maintainability given the actual goals. They would block a real PR.
+- **Act on**. Real issues affecting correctness, security, or maintainability given the actual goals. They would block a real PR, and they carry proof: a run for a correctness or test finding, an attacker path for a security finding, a cited written rule of the repo for a structure finding. A structure finding that breaks no written rule is at most **Consider**.
 - **Consider**. Legitimate, but you're not sure they outweigh the cost of addressing them now. Worth the user's attention.
 - **Noted**. Technically valid but not actionable. Context-dependent, premature optimization, or low-impact at this stage.
 - **Dismissed**. Wrong, nitpicky, or missing context, with a brief reason.
