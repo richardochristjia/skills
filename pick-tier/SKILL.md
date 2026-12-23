@@ -56,7 +56,7 @@ A measured rewrite keeps the `LOOP:` line, because the build already ran. If the
 
 ## Base branch
 
-`tier.mjs` works it out once and writes `BASE_BRANCH:`: the user's or config's name, else the branch `origin/HEAD` points to, else the one of `main` or `master` that exists. If the line says `auto`, ask the host and write the name as `BASE_BRANCH: <name> (user)`. Every later step reads it there.
+`tier.mjs` works it out once and writes `BASE_BRANCH:`: the user's or config's name, else the branch `origin/HEAD` points to, else the one of `main` or `master` that exists. If the line says `auto`, ask the host and write the name as `BASE_BRANCH: <name>`, with no mark. Every later step reads it there.
 
 ## Configuration
 
@@ -64,7 +64,7 @@ A measured rewrite keeps the `LOOP:` line, because the build already ran. If the
 
 ## Adding a check mid-run
 
-A step may add a check after the re-measure (a review finds a defect in a sensitive path): write the `CHECKS:` line with ` (user)` and say so in the run. Never remove one without the user asking. Failing tests are verify's job, not a new check.
+A step may add a check after the re-measure (a review finds a defect in a sensitive path): write the complete list (the current answers plus the new one, replacing `basic` or `docs`) on the `CHECKS:` line with ` (user)`, re-run `tier.mjs` with the same `--base` and `--out`, and say so in the run. Never remove one without the user asking. Failing tests are verify's job, not a new check.
 
 ## Output
 
